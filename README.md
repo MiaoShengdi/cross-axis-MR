@@ -106,6 +106,7 @@ Rscript R/03_run_mr.R                # or one script at a time
 | `R/09_fig_supp.R` | Figures S1–S3 |
 | `R/10_reverse_mr.R` | reverse MR for the 25 nominal pairs |
 | `R/11_number_ledger.R` | one row per number quoted in the manuscript |
+| `R/12_dedup_ledger.R` | independent-test ledger: 320 duplicate rows, 3,478 tests, and the same count when the printed OR/CI are rounded |
 | `R/99_session_info.R` | records the R and package versions used |
 
 Intermediate results go to `02_results/`, figures to `03_figures/`; both are

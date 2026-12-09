@@ -29,6 +29,7 @@ steps <- c(
   "09_fig_supp.R",
   "10_reverse_mr.R",
   "11_number_ledger.R",
+  "12_dedup_ledger.R",
   "99_session_info.R"
 )
 
