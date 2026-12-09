@@ -1,9 +1,9 @@
 # Cross-axis Mendelian randomization of gut microbiota and 18 disease endpoints
 
 Analysis code for the manuscript *Apparent cross-axis structure of gut
-microbiota–disease associations is consistent with spectrum overlap, shared
-controls and instrument pleiotropy: a Mendelian randomisation study of 211 taxa
-and 18 diseases* (Frontiers in Genetics, special issue RT 82860).
+microbiota–disease associations is consistent with spectrum overlap and
+instrument pleiotropy: a Mendelian randomisation study of 211 taxa and 18
+diseases* (Frontiers in Genetics, special issue RT 82860).
 
 The design pairs 211 MiBioGen taxa (197 unique names) with 18 FinnGen R12
 endpoints grouped into four axes (gut, skin, brain, metabolic–liver), giving
