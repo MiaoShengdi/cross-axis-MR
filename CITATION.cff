@@ -21,9 +21,14 @@ authors:
     affiliation: "Department of Medicine, Hunan Normal University"
 year: 2026
 version: 1.0.0
+doi: 10.5281/zenodo.25017800
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25017800
+    description: "Archived release v1.0.0"
 license: MIT
 type: software
-repository-code: "https://github.com/yyyyyyyLLLL/cross-axis-MR"
+repository-code: "https://github.com/MiaoShengdi/cross-axis-MR"
 keywords:
   - Mendelian randomization
   - gut microbiota

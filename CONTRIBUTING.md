@@ -6,7 +6,7 @@ the history readable and make it obvious who did what.
 ## One-time setup per machine
 
 ```bash
-git clone git@github.com:yyyyyyyLLLL/cross-axis-MR.git
+git clone git@github.com:MiaoShengdi/cross-axis-MR.git
 cd cross-axis-MR
 
 git config user.name  "Yang Liu"                    # or your own name

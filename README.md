@@ -1,5 +1,7 @@
 # Cross-axis Mendelian randomization of gut microbiota and 18 disease endpoints
 
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25017800-blue.svg)](https://doi.org/10.5281/zenodo.25017800)
+
 Analysis code for the manuscript *Apparent cross-axis structure of gut
 microbiota–disease associations is consistent with spectrum overlap and
 instrument pleiotropy: a Mendelian randomisation study of 211 taxa and 18
@@ -215,6 +217,15 @@ diseases. 2026. GitHub repository.
 
 `CITATION.cff` is machine-readable and is picked up by GitHub's "Cite this
 repository" button.
+
+The archived release v1.0.0 is preserved on Zenodo and has its own DOI:
+
+```
+doi:10.5281/zenodo.25017800
+```
+
+Any release tagged on this repository is archived automatically by Zenodo, so a
+version-specific DOI can also be cited.
 
 ## License
 
