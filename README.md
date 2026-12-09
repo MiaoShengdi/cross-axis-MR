@@ -173,13 +173,14 @@ numbers the manuscript is built on.
 
 | Quantity | Value |
 |---|---|
-| pairs analysed / nominal at P < 0.05 / at FDR < 0.05 | 3,798 / 166 / 0 |
+| pairs analysed / independent tests after collapsing shared instrument sets | 3,798 / 3,478 (320 duplicate rows) |
+| nominal at P < 0.05 / after de-duplication / at FDR < 0.05 | 166 / 145 / 0 |
 | within-axis, between-axis correlation, D | 0.1368, 0.0433, 0.0935 (P < 1e-4) |
 | Mantel r over the 153 off-diagonal cells | 0.2838 (P = 0.0005) |
-| D after the six spectrum pairs are removed | 0.0253 (P = 0.13) |
+| D after the six spectrum pairs are removed (unweighted two-group difference) | 0.0253 (P = 0.13) |
 | spectrum regression: axis only / spectrum only / both | 0.0935 (R² 0.081) / 0.4066 (R² 0.332) / 0.0253 and 0.4114 (R² 0.337) |
-| cross-axis recurrence at P < 0.05 | 34 observed vs 31.4 expected (P = 0.26) |
-| within-axis recurrence at P < 0.05 | 21 observed vs 14.8 expected (P = 0.032) |
+| cross-axis recurrence at P < 0.05, de-duplicated | 31 observed vs 25.4 expected (P = 0.056) |
+| within-axis recurrence at P < 0.05, de-duplicated | 18 observed vs 11.8 expected (P = 0.022) |
 | control overlap, 153 pairs | 0.771–0.995, mean 0.968 |
 | overlap against Z correlation | Pearson −0.248 (P = 0.002), Spearman −0.017 |
 | largest SE inflation, i.e. largest √(Q/df) | 15.92 (FamilyXIIIAD3011group → coeliac) |
@@ -194,20 +195,21 @@ Three things to keep in mind when comparing with the submitted tables.
 - The Mantel denominator matters. Correlating all 324 entries of the 18 × 18
   matrix, diagonal included, inflates r to about 0.43; the diagonal is 1 by
   construction, so the test here uses the 153 off-diagonal pairs.
-- The spectrum regression prints an R² of 0.337; the archived draft of the
-  manuscript reports 0.3725 for the same model. The coefficients agree to two
-  decimals, and the axis-only R², D and every permutation P value match, so the
-  difference is confined to how the phenotype correlation matrix is assembled
-  from the duplicate taxon rows. The draft value is retained in the manuscript
-  pending a final check.
+- The spectrum regression is reported here exactly as the scripts print it:
+  0.0253 for the axis term (P = 0.29, two-sided) and 0.4114 for the spectrum term
+  with R² = 0.3374 when the axis indicator is restricted to pairs that are not
+  also same-spectrum. With overlapping coding the spectrum coefficient is 0.3861
+  and R² is unchanged, because both codings span the same column space. Earlier
+  drafts of the manuscript carried 0.0208 / 0.4117 / 0.3725 from a superseded
+  build of this table; the submitted version uses the values above.
 
 ## Citation
 
 ```
 Liu Y, Miao S, Wu J, Zhang Y. Apparent cross-axis structure of gut
-microbiota-disease associations is consistent with spectrum overlap, shared
-controls and instrument pleiotropy: a Mendelian randomisation study of 211 taxa
-and 18 diseases. 2026. GitHub repository.
+microbiota-disease associations is consistent with spectrum overlap and
+instrument pleiotropy: a Mendelian randomisation study of 211 taxa and 18
+diseases. 2026. GitHub repository.
 ```
 
 `CITATION.cff` is machine-readable and is picked up by GitHub's "Cite this

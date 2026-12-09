@@ -101,7 +101,7 @@ pC <- ggplot(pj, aes(grp, r)) +
   annotate("text", x = 2, y = 0.80, label = "n = 30", size = 2.8, colour = "grey40") +
   annotate("text", x = 3, y = 0.80, label = "n = 119", size = 2.8, colour = "grey40") +
   annotate("text", x = 3.45, y = 0.92, hjust = 1, size = 2.6, lineheight = 1.0,
-           label = "axis alone: \u03b2 = 0.093\nwith spectrum: \u03b2 = 0.021 (P = 0.37)") +
+           label = "axis alone: \u03b2 = 0.093\nwith spectrum: \u03b2 = 0.025 (P = 0.29)") +
   th + theme(axis.text.x = element_text(size = 7.5, lineheight = 1.0))
 
 ## ---------- panel D: dumbbell ----------
