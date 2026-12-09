@@ -1,0 +1,21 @@
+# raw and intermediate data are never committed
+data/raw/
+01_outcome_filtered/
+02_results/
+03_figures/
+
+# results assembled locally
+Supplementary_Tables_S1-S7.xlsx
+Rplots.pdf
+
+# R session files
+.Rhistory
+.RData
+.Rproj.user
+*.Rproj
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

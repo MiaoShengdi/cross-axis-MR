@@ -1,0 +1,218 @@
+# Cross-axis Mendelian randomization of gut microbiota and 18 disease endpoints
+
+Analysis code for the manuscript *Apparent cross-axis structure of gut
+microbiota–disease associations is consistent with spectrum overlap, shared
+controls and instrument pleiotropy: a Mendelian randomisation study of 211 taxa
+and 18 diseases* (Frontiers in Genetics, special issue RT 82860).
+
+The design pairs 211 MiBioGen taxa (197 unique names) with 18 FinnGen R12
+endpoints grouped into four axes (gut, skin, brain, metabolic–liver), giving
+3,798 exposure–outcome pairs analysed under one instrument-selection rule and
+one sensitivity pipeline.
+
+What the analysis shows, in one sentence: no pair survives FDR control, and the
+apparent axis structure is accounted for by shared phenotype spectra, a shared
+control pool and instrument pleiotropy, not by organ-specific microbial effects.
+
+## Code maintainers
+
+| Name | Role | Contact |
+|---|---|---|
+| Yang Liu | first author, analysis and code | 202530191299@hunnu.edu.cn · [@yyyyyyyLLLL](https://github.com/yyyyyyyLLLL) |
+| Shengdi Miao | second author, code and archival | miaoshengdi@hunnu.edu.cn |
+
+Correspondence about the manuscript: Yong Zhang, thaddeus@hunnu.edu.cn.
+
+## Data
+
+Raw data are not distributed here. All four sources are public.
+
+- **Exposures**: MiBioGen gut microbiome GWAS summary statistics (18,340
+  individuals, 24 cohorts). Place the file at `data/raw/MBG.allHits.p1e4.txt`.
+- **Outcomes**: FinnGen release 12, <https://r12.finngen.fi/>. The 18 endpoints
+  are listed in `R/00_config.R`; place them at
+  `data/raw/finngen/<PHENOTYPE>.csv.gz` (the reverse step also reads the full
+  summary statistics, `data/raw/finngen_R12_<PHENOTYPE>.gz`).
+- **eQTL regions** for colocalisation: GTEx v8 (liver, transverse colon,
+  sun-exposed skin) and eQTL Catalogue (DLPFC). One `.tsv` per gene in
+  `data/raw/regions/`, with columns `snp`, `beta`, `se`, `pval`, `maf`, `n`.
+- **Reverse MR**: MiBioGen harmonised files from the GWAS Catalog
+  (`33462485-<GCST>-EFO_0007874.h.tsv.gz`) plus `data/raw/taxon_gcst_map.csv`,
+  which maps taxon name to accession with columns `taxon,GCST`.
+
+`data/README.md` documents how each source was retrieved and where the
+conventions differ between them.
+
+## Requirements
+
+R 4.4.2 (2024-10-31, ucrt) was used throughout. The versions that produced the
+results:
+
+```
+TwoSampleMR            0.6.29
+ieugwasr               1.1.0.9000
+MendelianRandomization 0.10.0
+coloc                  5.2.3
+susieR                 0.15.4
+data.table             1.18.2.1
+dplyr                  1.2.1
+ggplot2                4.0.3
+patchwork              1.3.2
+cowplot                1.1.4
+magick                 2.9.0
+```
+
+Newer versions of `TwoSampleMR` and `coloc` have changed defaults (coloc prior
+handling, the random-effects switch), so exact reproduction needs these versions
+or a diffed comparison. `openxlsx` is optional and only used to assemble the
+composite supplementary workbook.
+
+Two environment notes that cost time:
+
+- **PostScript fonts.** The figure scripts use `cairo_pdf` with
+  `base_family = "sans"`. Asking for `Arial` explicitly makes `pdf()` abort with
+  *font family 'Arial' not found in PostScript font database*.
+- **No LD panel on this machine.** The OpenGWAS API was unreachable and no 1000
+  Genomes reference was available locally, so the reverse analysis prunes by
+  1 Mb physical distance instead of LD clumping. This keeps slightly more
+  variants than r² < 0.001 clumping, which inflates Q and therefore the standard
+  errors; the reverse estimates are conservative. Swap in a clumping call if a
+  panel is available.
+
+## Running
+
+From the repository root, in order:
+
+```
+Rscript run_all.R                    # the whole pipeline
+Rscript run_all.R 03 04              # only the steps starting 03 or 04
+Rscript R/03_run_mr.R                # or one script at a time
+```
+
+| Step | What it does |
+|---|---|
+| `R/01_prepare_exposure.R` | tidy exposures, drop palindromic SNPs, one record per SNP per taxon |
+| `R/02_prepare_outcomes.R` | harmonise the 18 outcome files to a common schema |
+| `R/03_run_mr.R` | all 3,798 pairs: IVW (main), MR-Egger, weighted median, weighted mode |
+| `R/04_screen_axis.R` | Z-score matrix, D statistic, permutation and Mantel nulls, spectrum regression, leave-one-pair-out |
+| `R/04b_sample_overlap.R` | control-sample overlap against pair-level Z correlation |
+| `R/04c_recurrence_null.R` | cross-axis and within-axis recurrence against a permutation null |
+| `R/05_coloc.R` | colocalisation, with prior, lead-SNP and window sensitivity |
+| `R/06_robustness_power.R` | F statistics, mdes80, power, SE-inflation audit, headline numbers |
+| `R/06b_alternative_estimators.R` | weighted mode and trimmed IVW for the nominal pairs |
+| `R/07_export_tables.R` | supplementary tables, instrument-threshold sensitivity |
+| `R/07b_positive_controls.R` | three published taxon–disease pairs, before and after removing pleiotropic loci |
+| `R/08a–08d` | Figures 1–4 |
+| `R/09_fig_supp.R` | Figures S1–S3 |
+| `R/10_reverse_mr.R` | reverse MR for the 25 nominal pairs |
+| `R/11_number_ledger.R` | one row per number quoted in the manuscript |
+| `R/99_session_info.R` | records the R and package versions used |
+
+Intermediate results go to `02_results/`, figures to `03_figures/`; both are
+created on first run and both are git-ignored.
+
+## Outputs
+
+| Path | Content |
+|---|---|
+| `02_results/MR_primary.csv` | 3,798 pairs: IVW estimate, Q, Egger intercept, FDR |
+| `02_results/MR_long.csv` | same pairs under four estimators |
+| `02_results/matrix_Z.csv` | 211 × 18 matrix of MR Z scores |
+| `02_results/axis_test.csv`, `null_H2.csv` | observed D and its 10,000-permutation null |
+| `02_results/Table22_spectrum_regression.csv` | axis versus spectrum regression |
+| `02_results/Table18_loo_spectrum.csv` | leave-one-pair-out refits |
+| `02_results/Table17_sample_overlap.csv` | control overlap per phenotype pair |
+| `02_results/Table16_recurrence.csv` | recurrence counts and permutation P |
+| `02_results/Table4_coloc.csv` | 588 gene rows, PP.H0–PP.H4 |
+| `02_results/Table7_coloc_sensitivity.csv` | prior, lead-SNP and window sensitivity |
+| `02_results/Table8_robust_estimators.csv` | weighted mode and trimmed IVW |
+| `02_results/Table28_power.csv` | R², effective N, mdes80, power per pair |
+| `02_results/Table15_positive_control.csv` | three positive controls |
+| `02_results/reverse_MR_results.csv` | 25 nominal pairs, disease as exposure |
+| `02_results/Table6G_number_ledger.csv` | every number in the text, with its source |
+| `03_figures/Fig1..Fig4_*.png/pdf` | main figures, 300 dpi, 180 mm wide |
+| `03_figures/FigS1..FigS4_*.png/pdf` | supplementary figures |
+
+Every figure also has a `_gray.png` sibling: the palette uses four luminance
+steps (`#24476B`, `#B04A3A`, `#6FA0A8`, `#E3B04B`) so that a greyscale printout
+stays readable.
+
+## Four details that are easy to get wrong
+
+**Multiplicative random effects.** When Cochran's Q exceeds its degrees of
+freedom the standard error is scaled by √(Q/df), and in this dataset that scales
+SE up to 15.9-fold for 2,226 of 3,798 pairs. The scaling is correct, but it
+moves the nominal-significance threshold with heterogeneity, so the fixed-effect
+and random-effect specifications disagree about the overall picture (206 versus
+166 nominal pairs; λ_GC 0.983 versus 0.735). Both are reported; neither is a
+licence to pick the flattering one.
+
+**λ_GC is not evidence of absence.** Because SE inflation pushes test statistics
+down, a deflated λ (0.735) follows mechanically from the estimator, so quoting it
+as independent evidence of "no signal" is circular. The same applies to the
+deficit of nominal pairs: under multiplicative random effects 25 pairs fall below
+P < 0.01 against 38 expected (P = 0.034), while under fixed effects 38 are
+observed, exactly as expected. The honest statement is that the two
+specifications bracket the null and cannot be distinguished from it; the negative
+claim rests on the colocalisation and positive-control failures.
+
+**MR-PRESSO is not reported, on purpose.** Its outlier test needs an adequate
+instrument count to return a stable global statistic, and this dataset has a
+median of 11 instruments per pair (range 3–21); the test returned no usable
+statistic for most pairs. Trimmed IVW and the weighted mode take over that
+robustness role, and both are reported in `Table8_robust_estimators.csv`.
+
+**Q values are not interchangeable across tables.** `MR_primary.csv` and
+`Table5_robustness.csv` compute Q along different paths, and the latter runs
+about 11% higher. Figure 4A uses the primary table.
+
+## Reproduction check
+
+Run the pipeline and compare these lines with the console output; they are the
+numbers the manuscript is built on.
+
+| Quantity | Value |
+|---|---|
+| pairs analysed / nominal at P < 0.05 / at FDR < 0.05 | 3,798 / 166 / 0 |
+| within-axis, between-axis correlation, D | 0.1368, 0.0433, 0.0935 (P < 1e-4) |
+| Mantel r over the 153 off-diagonal cells | 0.2838 (P = 0.0005) |
+| D after the six spectrum pairs are removed | 0.0253 (P = 0.13) |
+| spectrum regression: axis only / spectrum only / both | 0.0935 (R² 0.081) / 0.4066 (R² 0.332) / 0.0253 and 0.4114 (R² 0.337) |
+| cross-axis recurrence at P < 0.05 | 34 observed vs 31.4 expected (P = 0.26) |
+| within-axis recurrence at P < 0.05 | 21 observed vs 14.8 expected (P = 0.032) |
+| control overlap, 153 pairs | 0.771–0.995, mean 0.968 |
+| overlap against Z correlation | Pearson −0.248 (P = 0.002), Spearman −0.017 |
+| largest SE inflation, i.e. largest √(Q/df) | 15.92 (FamilyXIIIAD3011group → coeliac) |
+| pairs with I² > 0.5 | 424 (median 0.101) |
+| mdes80 at 80% power | median 1.157, minimum 1.015 |
+
+Three things to keep in mind when comparing with the submitted tables.
+
+- Permutation P values move in the third decimal between seeds. Every script
+  sets a seed, so a rerun is stable, but the null means can differ by a few
+  tenths from the numbers written in an earlier draft.
+- The Mantel denominator matters. Correlating all 324 entries of the 18 × 18
+  matrix, diagonal included, inflates r to about 0.43; the diagonal is 1 by
+  construction, so the test here uses the 153 off-diagonal pairs.
+- The spectrum regression prints an R² of 0.337; the archived draft of the
+  manuscript reports 0.3725 for the same model. The coefficients agree to two
+  decimals, and the axis-only R², D and every permutation P value match, so the
+  difference is confined to how the phenotype correlation matrix is assembled
+  from the duplicate taxon rows. The draft value is retained in the manuscript
+  pending a final check.
+
+## Citation
+
+```
+Liu Y, Miao S, Wu J, Zhang Y. Apparent cross-axis structure of gut
+microbiota-disease associations is consistent with spectrum overlap, shared
+controls and instrument pleiotropy: a Mendelian randomisation study of 211 taxa
+and 18 diseases. 2026. GitHub repository.
+```
+
+`CITATION.cff` is machine-readable and is picked up by GitHub's "Cite this
+repository" button.
+
+## License
+
+MIT. See `LICENSE`.

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "Cross-axis Mendelian randomization of gut microbiota and 18 disease endpoints"
+abstract: "Analysis code for a cross-axis Mendelian randomization study pairing 211 gut microbial taxa with 18 FinnGen R12 endpoints across gut, skin, brain and metabolic-liver axes. The apparent axis structure is explained by shared phenotype spectra, a shared control pool and instrument pleiotropy rather than by organ-specific microbial effects."
+authors:
+  - family-names: Liu
+    given-names: Yang
+    email: 202530191299@hunnu.edu.cn
+    affiliation: "Department of Medicine, Hunan Normal University"
+    website: "https://github.com/yyyyyyyLLLL"
+  - family-names: Miao
+    given-names: Shengdi
+    email: miaoshengdi@hunnu.edu.cn
+    affiliation: "Department of Medicine, Hunan Normal University"
+  - family-names: Wu
+    given-names: Jinxin
+    affiliation: "Department of Medicine, Hunan Normal University"
+  - family-names: Zhang
+    given-names: Yong
+    email: thaddeus@hunnu.edu.cn
+    affiliation: "Department of Medicine, Hunan Normal University"
+year: 2026
+version: 1.0.0
+license: MIT
+type: software
+repository-code: "https://github.com/yyyyyyyLLLL/cross-axis-MR"
+keywords:
+  - Mendelian randomization
+  - gut microbiota
+  - pleiotropy
+  - colocalisation
+  - statistical power

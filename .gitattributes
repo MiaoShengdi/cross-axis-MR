@@ -1,0 +1,7 @@
+# Keep the repository text files in LF so that a fresh clone is identical on
+# Windows, macOS and Linux. R and markdown are text; nothing here is binary.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.rds binary
+*.gz binary
