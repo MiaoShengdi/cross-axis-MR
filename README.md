@@ -114,6 +114,13 @@ Rscript R/03_run_mr.R                # or one script at a time
 Intermediate results go to `02_results/`, figures to `03_figures/`; both are
 created on first run and both are git-ignored.
 
+### Versioned scripts
+
+`R/v12`, `R/v13` and `R/v15` are additive to the base pipeline and retain the
+scripts that produced the revised numbers and final figures. They are not
+needed for the core 3,798-pair run; see each folder's `CODE_MAP.md` for what
+changed and which output it writes.
+
 ## Outputs
 
 | Path | Content |
