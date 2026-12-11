@@ -10,7 +10,11 @@ This folder documents the scripts used for the third-round revision (v17, 12 Dec
 - `update_strobe.py` — updates the STROBE-MR checklist to v17 (items 9b, 10a, 11, 12a/b, 13, 14, 15, 16, 17).
 - `build_response.py` — builds the Chinese point-by-point response to the third-round comments.
 - `build_v17_en.py`, `build_v17_cn.py` — assemble the English and Chinese v17 DOCX files from the v15 DOCX by paragraph replacement and figure-blob replacement. These require the manuscript files under `BRR_v15_投稿版/` and write to `BRR_v17_第三轮修订版/`.
-- `trim_v17.py`, `fix_pb.py`, `restore70.py` — small post-assembly fixes: remove one section to control length, remove page breaks, restore the reverse-MR paragraph after a paragraph-clearing bug.
+- `trim_v17.py` — compresses the English main text to 3,960 words (Sections 1–5, figure legends excluded) by replacing the longest methods/results/discussion paragraphs without changing numbers.
+- `fix_auth3.py`, `fix_count2.py`, `fix_ci.py` — final layout fixes: rebuild the four author-contribution lines in the Frontiers order, synchronise the word count in the English/Chinese/response files, and align the 16-phenotype upper confidence limit with Figure 3D.
+- `repl_fig3.py` — replaces the Figure 3 image part (`rId10`) in both v17 DOCX files with the regenerated 300-dpi PNG.
+- `boot_d2.py` — recomputes the all-endpoint D and its 5,000-replicate taxon bootstrap interval from `02_results/matrix_Z.csv`; used to align the text CI (0.057–0.132) with Figure 3D.
+- `fix_pb.py`, `restore70.py` — small post-assembly fixes: remove page breaks and restore the reverse-MR paragraph after a paragraph-clearing bug.
 
 ## Reproducibility notes
 

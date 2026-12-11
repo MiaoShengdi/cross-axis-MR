@@ -1,7 +1,7 @@
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import numpy as np, pandas as pd, os
+import numpy as np, pandas as pd
 from matplotlib.patches import Rectangle
 plt.rcParams['font.family']='Arial'
 plt.rcParams['font.size']=7.2
@@ -9,8 +9,7 @@ plt.rcParams['axes.linewidth']=0.7
 plt.rcParams['xtick.major.width']=0.7
 plt.rcParams['ytick.major.width']=0.7
 plt.rcParams['pdf.fonttype']=42
-base=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
-p=os.path.join(base,'02_results','matrix_Z.csv')
+p=r'E:\学弟的专刊投稿\cross_axis_MR\02_results\matrix_Z.csv'
 df=pd.read_csv(p).set_index('id.exposure')
 axis={'K11_IBS':'Gut','K11_IBD_STRICT':'Gut','K11_UC_STRICT2':'Gut','K11_CD_STRICT2':'Gut','K11_COELIAC':'Gut','L12_ATOPIC':'Skin','L12_PSORIASIS':'Skin','L12_PSORI_VULG':'Skin','L12_URTICARIA':'Skin','L12_ACNE':'Skin','L12_ROSACEANAS':'Skin','F5_DEPRESSIO':'Brain','KRA_PSY_ANXIETY_EXMORE':'Brain','G6_MIGRAINE':'Brain','NAFLD':'Metab','CIRRHOSIS_BROAD':'Metab','T2D':'Metab','E4_OBESITY':'Metab'}
 spec={'K11_IBD_STRICT':'IBD','K11_UC_STRICT2':'IBD','K11_CD_STRICT2':'IBD','K11_COELIAC':'Coeliac','K11_IBS':'IBS','L12_PSORIASIS':'Psoriasis','L12_PSORI_VULG':'Psoriasis','L12_ATOPIC':'Atopic','L12_URTICARIA':'Urticaria','L12_ACNE':'Acne','L12_ROSACEANAS':'Rosacea','F5_DEPRESSIO':'Mood','KRA_PSY_ANXIETY_EXMORE':'Mood','G6_MIGRAINE':'Migraine','NAFLD':'Liver','CIRRHOSIS_BROAD':'Liver','T2D':'Metabolic','E4_OBESITY':'Metabolic'}
@@ -90,8 +89,8 @@ axD=fig.add_subplot(gs[1,1])
 pos=axD.get_position(); axD.set_position([pos.x0-0.018,pos.y0,pos.width-0.008,pos.height])
 labelsD=['All 18 endpoints','Remove 4 nested pairs','16-phenotype set','− mood (16)','− liver (16)','− mood, liver (14)','− brain (15)','− gut (13)','− skin (12)','− metabolic (14)','One per spectrum (12)']
 valsD=[0.0935,0.0415,0.0509,0.0883,0.0951,0.0906,0.0953,0.0674,0.1256,0.0927,-0.0148]
-loD=[0.0592,0.0044,0.0161,0.0490,0.0547,0.0456,0.0547,0.0295,0.0811,0.0458,-0.055]
-hiD=[0.1298,0.0787,0.0863,0.1274,0.1403,0.1383,0.1367,0.1092,0.1727,0.1430,0.027]
+loD=[0.0575,0.0048,0.0159,0.0490,0.0547,0.0456,0.0547,0.0295,0.0811,0.0458,-0.055]
+hiD=[0.1312,0.0806,0.0872,0.1274,0.1403,0.1383,0.1367,0.1092,0.1727,0.1430,0.027]
 pD=['<0.001','0.023','0.024','0.002','0.0043','0.0091','0.0016','0.0351','0.0032','0.0114','0.707']
 y=np.arange(len(labelsD))[::-1]
 axD.add_patch(Rectangle((0.090,-0.6),0.025,len(labelsD)+0.2,facecolor='#dfe9f3',edgecolor='none',zorder=0))
@@ -140,5 +139,5 @@ for a in axes:
     axE.text(-0.155,ymid,a,transform=axE.get_yaxis_transform(),ha='right',va='center',fontsize=6.6)
     axE.text(0.405,ymid,f'{sum(1 for i in idx if valsE[i]>0)}/{len(idx)}',ha='right',va='center',fontsize=6.3)
 axE.text(0.405,len(cols)-0.5,'15/18 > 0',ha='right',va='bottom',fontsize=6.3,fontweight='bold')
-fig.savefig(os.path.join(base,'200_revision_round9','Figure3_rebuilt.png'),dpi=300,facecolor='white')
+fig.savefig(r'E:\学弟的专刊投稿\cross_axis_MR\200_revision_round9\Figure3_rebuilt.png',dpi=300,facecolor='white')
 print('saved')
