@@ -116,10 +116,12 @@ created on first run and both are git-ignored.
 
 ### Versioned scripts
 
-`R/v12`, `R/v13` and `R/v15` are additive to the base pipeline and retain the
-scripts that produced the revised numbers and final figures. They are not
-needed for the core 3,798-pair run; see each folder's `CODE_MAP.md` for what
-changed and which output it writes.
+`R/v12`, `R/v13`, `R/v15`, `R/v17`, `R/v19` and `R/v21` are additive to the
+base pipeline and retain the scripts that produced the revised numbers and final
+figures. They are not needed for the core 3,798-pair run; see each folder's
+`CODE_MAP.md` for what changed and which output it writes. In particular,
+`R/v21` fixes the reproducibility of the axis-label permutation, applies the
+complete Li–Ji eigenvalue formula and rebuilds Figure 3 from the saved null.
 
 ## Outputs
 
