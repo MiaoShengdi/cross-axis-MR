@@ -363,7 +363,7 @@ axB.text(0.0895, 700, "observed\nD = 0.094", ha="right", va="top", fontsize=6.2,
          fontweight="bold", zorder=10)
 axB.text(0.018, 545, f"P = {p_perm:.4f}", fontsize=6.6, fontweight="bold", va="top")
 axB.text(0.018, 492, "10,000 permutations", fontsize=5.8, color=MUTED, va="top")
-axB.set_xlabel("D under column shuffle")
+axB.set_xlabel("D under axis-label permutation")
 axB.set_ylabel("Density")
 axB.set_xlim(0, 0.12)
 style_axes(axB, grid="y")
@@ -405,7 +405,7 @@ panel(axC, "C", x=-0.135, y=1.06)
 
 # --- D D forest ---
 axD = fig.add_axes([0.105, 0.075, 0.365, 0.360])
-order = [("Full matrix", "all"), ("No nested", "remove 4 nested pairs"),
+order = [("Full matrix", "all 18"), ("No nested", "remove 4 nested pairs"),
          ("16 endpts", "16 remove IBD + psoriasis vulgaris"),
          ("12-spectrum", "12-spectrum reference combination"),
          ("$-$Brain", "exclude Brain axis"), ("$-$Gut", "exclude Gut axis"),
