@@ -418,7 +418,7 @@ fig = plt.figure(figsize=(mm(180), mm(142)))
 # --- A 18 x 18 correlation ---
 axA = fig.add_axes([0.135, 0.205, 0.335, 0.715])
 Rm = R.iloc[[PH_ORDER.index(p) for p in PH_ORDER], [PH_ORDER.index(p) for p in PH_ORDER]].values
-imA = axA.imshow(Rm, cmap=CM_HM, vmin=-0.2, vmax=0.55, aspect="auto")
+imA = axA.imshow(Rm, cmap=CM_HM, vmin=-0.2, vmax=0.55, aspect="auto", interpolation="nearest")
 for b in [4.5, 10.5, 13.5]:
     axA.axhline(b, color="white", lw=1.2, zorder=3)
     axA.axvline(b, color="white", lw=1.2, zorder=3)
@@ -745,7 +745,7 @@ for i, g in enumerate(genes):
         sub = sens[(sens.gene == gid) & (sens.scenario == s)]
         if len(sub):
             HM[i, j] = sub["PP.H4"].max()
-imB = axB.imshow(HM, cmap=CM_HM, vmin=0, vmax=1, aspect="auto")
+imB = axB.imshow(HM, cmap=CM_HM, vmin=0, vmax=1, aspect="auto", interpolation="nearest")
 axB.set_xticks(range(len(scen)))
 axB.set_xticklabels(["1e-6", "1e-5", "1e-4", "1e-3", "drop\nSNP", "250kb\nwindow"], fontsize=5.6)
 axB.set_yticks(range(len(genes))); axB.set_yticklabels(genes, fontsize=5.6)
