@@ -94,3 +94,26 @@ coloc prior for H3. For FAM163B this gives **15.2**, not 4.2e-3; omitting the
 term inflates the evidence for H3 by a factor of about 3,500 and reverses the
 direction of the colocalisation conclusion. The script expects
 `02_results/coloc_results_archived.csv` from `12_coloc_eqtlcat.R`.
+
+## Figures
+
+```
+python R/v25/make_figs_v25.py
+```
+
+The script finds the repository root by walking up to the directory that
+contains `02_results/`; `CROSS_AXIS_ROOT` can be set explicitly if the
+repository is mounted elsewhere. It writes the eight plates to
+`03_figures/v25/` (git-ignored). Python 3.13 with `numpy`, `pandas`,
+`scipy` and `matplotlib` is required; `R/v25/fig_style_v9.py` supplies the
+palette and panel styling.
+
+The inputs needed for the figures are archived under `02_results/`, including
+`Table1_candidate_pairs_v12.csv`, `Table4_coloc.csv`,
+`Table7_coloc_sensitivity.csv`, `reverse_MR_results_v15.csv`,
+`Table28_power.csv`, `Table30_12spectrum_combinations.csv` and
+`Table31_13spectrum_combinations.csv`; the small archived inputs for the
+presso/radial screen, axis null, D sets and leave-one-out analyses are under
+`200_revision_round4/`, `200_revision_round9/` and `200_revision_round10/`.
+Expected output: `Figure1.png` to `Figure8.png`, with the v33 geometry
+(180 mm width; eight plates, no flow diagram).

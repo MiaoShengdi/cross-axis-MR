@@ -3,15 +3,28 @@
 
 Figure 1  calibration            A thresholds B QQ C mdes80 D F per record
 Figure 2  screening              A volcano B 24-pair OR C TOST D MHC shift
-Figure 3  endpoint architecture  A 18x18 Spearman B within vs between C R2 decomposition
+Figure 3  endpoint architecture  A 18x18 Spearman B within vs between
 Figure 4  heterogeneity          A Q/df B fixed vs Q-inflated C Q P density D outlier screen
-Figure 5  axis statistic         A 4x4 B axis-label null C 7/27/119 strata
-Figure 6  axis robustness        A D across 11 sets B per-endpoint within-between
+Figure 5  axis statistic         A 4x4 B axis-label null C R2 decomposition D 7/27/119 strata
+Figure 6  axis robustness        A D across 11 sets B 12- vs 13-spectrum combinations
 Figure 7  colocalisation         A PP.H4 B prior x scenario heat map
 Figure 8  direction and stability A reverse forest B taxon LOO C endpoint LOO
 """
 import os, sys, math
-BASE = os.environ.get("CROSS_AXIS_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def _find_root(start):
+    """Locate the analysis root by walking up until 02_results/ is found."""
+    p = os.path.abspath(start)
+    for _ in range(6):
+        if os.path.isdir(os.path.join(p, "02_results")):
+            return p
+        parent = os.path.dirname(p)
+        if parent == p:
+            break
+        p = parent
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+BASE = os.environ.get("CROSS_AXIS_ROOT") or _find_root(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE)
 import numpy as np, pandas as pd
 from scipy import stats
@@ -59,7 +72,7 @@ def fig1():
     # A
     axA = fig.add_axes([0.085, 0.615, 0.385, 0.335])
     groups = ["P < 0.05", "P < 0.01", "P < 0.001"]
-    obs = [172, 24, 3]; exp = [190, 38, 3.8]
+    obs = [172, 24, 3]; exp = [189.9, 38.0, 3.8]
     x = np.arange(3)
     for i in range(3):
         axA.bar(x[i] - 0.19, obs[i], 0.30, color=["#0B4F6C", "#0E7490", "#57AAB4"][i],
@@ -124,7 +137,7 @@ def fig1():
                  solid_capstyle="round", zorder=2)
         axC.scatter([med], [yy], s=30, color=AXC[a], marker=AX_MARKER[a],
                     edgecolor="white", linewidth=0.7, zorder=4)
-    om = 1.157
+    om = float(p["mdes80"].median())
     axC.axvline(om, color=MUTED, ls=(0, (3, 3)), lw=0.9, zorder=1)
     axC.set_yticks([r[0] for r in records]); axC.set_yticklabels([r[1] for r in records])
     axC.set_xscale("log"); axC.set_xlim(0.96, 2.30)
@@ -148,14 +161,21 @@ def fig1():
     for c, h in zip(centers, cnt):
         axD.bar(c, h, width=1.40, color=cmap(norm(h)), edgecolor="white", lw=0.35, zorder=3)
     axD.axvline(10, color=INK, lw=1.2, ls=(0, (4, 3)), zorder=5)
-    axD.set_xlim(9, 70); axD.set_ylim(0, 1040)
+    axD.set_xlim(9, 92); axD.set_ylim(0, 1040)
     axD.set_xlabel("F statistic per variant\u2013taxon record")
     axD.set_ylabel("Variant\u2013taxon records")
-    axD.set_xticks([10, 20, 30, 40, 50, 60, 70])
+    axD.set_xticks([10, 30, 50, 70, 90])
     axD.set_yticks([0, 500, 1000])
     style_axes(axD, grid="y")
     badge(axD, 12.6, 1015, "F = 10\n(min 14.6)", color=INK, fs=6.4, weight="bold", va="top", ha="left")
-    badge(axD, 69.0, 1015, "4 records > 70\nmax 88.4 (one SNP)", color=SLATE, fs=6.2, va="top", ha="right")
+    axins = axD.inset_axes([0.50, 0.42, 0.42, 0.34])
+    axins.hist(F[F >= 80], bins=np.arange(80, 92, 2), color="#0B4F6C", edgecolor="white", lw=0.5)
+    axins.set_xlim(80, 90); axins.set_ylim(0, 3.4)
+    axins.set_xticks([80, 85, 90]); axins.tick_params(labelsize=4.8, length=1.8, pad=1.5)
+    axins.set_yticks([0, 2]); axins.tick_params(axis="y", labelsize=4.8, length=1.8, pad=1.5)
+    axins.text(80.4, 3.25, "4 records\nF = 85.4–88.4", ha="left", va="top", fontsize=4.9, color=INK)
+    for s in axins.spines.values():
+        s.set_linewidth(0.5); s.set_color(MUTED)
     panel(axD, "D")
 
     save(fig, "Figure1", 180, 206)
@@ -165,7 +185,7 @@ def fig1():
 # =====================================================================  FIGURE 2
 def fig2():
     pr = pd.read_csv(os.path.join(RES, "MR_primary.csv"))
-    c1 = pd.read_csv(os.path.join(BASE, "03_figures", "Table1_candidate_pairs_v12.csv"))
+    c1 = pd.read_csv(os.path.join(RES, "Table1_candidate_pairs_v12.csv"))
     tost = pd.read_csv(os.path.join(RES, "v12", "Table29b_tost_summary.csv"))
     toste = pd.read_csv(os.path.join(RES, "v12", "Table29c_tost_by_endpoint.csv"))
 
@@ -309,7 +329,7 @@ def fig3():
     axA = fig.add_axes([0.085, 0.397, 0.330, 0.505])
     cmap = cmap_from(["#2E5E8C", "#7FB2D1", "#FFFFFF", "#F7B7A8", "#C0392B"])
     data = np.ma.array(Rm, mask=np.eye(len(order), dtype=bool))
-    im = axA.imshow(data, cmap=cmap, vmin=-0.20, vmax=0.77, interpolation="nearest", aspect="equal")
+    im = axA.imshow(data, cmap=cmap, vmin=-0.20, vmax=0.80, interpolation="nearest", aspect="equal")
     for b in [4.5, 10.5, 13.5]:
         axA.axhline(b, color="white", lw=3.0)
         axA.axvline(b, color="white", lw=3.0)
@@ -327,7 +347,7 @@ def fig3():
         axA.add_patch(Rectangle((i / n, -0.0145), 0.86 / n, 0.008, transform=axA.transAxes,
                                 color=AXC[AX_OF[p]], lw=0, clip_on=False))
     cax = fig.add_axes([0.160, 0.075, 0.180, 0.009])
-    cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[-0.2, 0, 0.2, 0.4, 0.6])
+    cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[-0.2, 0, 0.2, 0.4, 0.6, 0.8])
     cb.outline.set_visible(False)
     cb.ax.tick_params(length=2.2, width=0.5, labelsize=6.2, pad=2)
     fig.text(0.250, 0.092, "Spearman $r$", fontsize=6.8, ha="center", va="bottom")
@@ -578,14 +598,24 @@ def fig6():
     d["o"] = d.lab.map({v: i for i, v in enumerate(order)})
     d = d.sort_values("o").reset_index(drop=True)
 
-    fig = plt.figure(figsize=(180 / 25.4, 190 / 25.4))
+    fig = plt.figure(figsize=(180 / 25.4, 150 / 25.4))
 
     # A D forest
-    axA = fig.add_axes([0.300, 0.520, 0.570, 0.430])
+    axA = fig.add_axes([0.300, 0.400, 0.570, 0.520])
     yy = np.arange(len(d))[::-1]
-    axA.add_patch(Rectangle((0.090, -0.6), 0.025, len(d) + 0.2, facecolor="#E2E8F0", edgecolor="none", zorder=0))
-    axA.axvline(0.103, color=INK, ls=(0, (4, 3)), lw=0.9, zorder=1)
+    axA.add_patch(Rectangle((0.092, -0.6), 0.025, len(d) + 0.2, facecolor="#E2E8F0", edgecolor="none", zorder=0))
+    axA.axvline(0.104, color=INK, ls=(0, (4, 3)), lw=0.9, zorder=1)
     axA.axvline(0, color=MUTED, ls=(0, (3, 3)), lw=0.7, zorder=1)
+    ## All 48 one-endpoint-per-spectrum combinations: a thin range bar on the
+    ## 12-spectrum row. The diamond marks the broadest-label reference.
+    comb_path = os.path.join(RES, "Table30_12spectrum_combinations.csv")
+    if os.path.exists(comb_path):
+        comb = pd.read_csv(comb_path)
+        y12 = yy[list(d.lab).index("One per spectrum (12)")]
+        axA.plot([comb.D.min(), comb.D.max()], [y12, y12], color="#B45309", lw=1.1,
+                 solid_capstyle="butt", zorder=2.5)
+        axA.plot([comb.D.median()], [y12], marker="|", ms=4.5, color="#B45309",
+                 mew=1.1, zorder=2.6)
     for yi, r in zip(yy, d.itertuples()):
         if r.set == "12-spectrum reference combination":
             axA.plot([r.boot_lo, r.boot_hi], [yi, yi], color="#8FA9BD", lw=2.4,
@@ -606,43 +636,39 @@ def fig6():
                  fontsize=6.1, clip_on=False)
     axA.text(1.03, len(d) - 0.55, "$P_{perm}$", transform=axA.get_yaxis_transform(),
              ha="left", va="bottom", fontsize=6.7, clip_on=False)
-    axA.text(0.085, len(d) - 0.55, "outcome-only\nbaseline 0.103", ha="right", va="bottom", fontsize=5.6)
+    axA.text(0.085, len(d) - 0.55, "outcome-only\nbaseline 0.104", ha="right", va="bottom", fontsize=5.6)
     panel(axA, "A", x=-0.219, y=1.03)
 
-    # B endpoint contrast
-    Z = pd.read_csv(os.path.join(RES, "matrix_Z.csv"))
-    cols = list(Z.columns[1:])
-    Rm = Z[cols].corr(method="spearman")
-    vals, cols_axis, labs = [], [], []
-    for c in cols:
-        within = [Rm.loc[c, x] for x in cols if x != c and AX_OF[x] == AX_OF[c]]
-        between = [Rm.loc[c, x] for x in cols if AX_OF[x] != AX_OF[c]]
-        vals.append(np.mean(within) - np.mean(between))
-        cols_axis.append(AX_OF[c]); labs.append(PH_LAB[c])
-    o = np.argsort(vals)
-    axB = fig.add_axes([0.235, 0.060, 0.660, 0.340])
-    ypos = np.arange(len(o))
-    for k, i in enumerate(o):
-        axB.plot([0, vals[i]], [k, k], color="#CBD5E1", lw=2.0, solid_capstyle="round", zorder=1)
-        axB.plot(vals[i], k, "o", ms=4.6, color=AXC[cols_axis[i]], zorder=3)
-    axB.axvline(0, color=INK, ls=(0, (3, 3)), lw=0.8, zorder=2)
-    axB.set_yticks(ypos)
-    axB.set_yticklabels([labs[i] for i in o], fontsize=6.0)
-    for tick, i in zip(axB.get_yticklabels(), o):
-        tick.set_color(AXC[cols_axis[i]])
-    axB.set_xlim(-0.10, 0.38); axB.set_xticks([-0.05, 0, 0.1, 0.2, 0.3])
-    axB.set_xlabel("Within \u2212 between mean correlation", fontsize=6.8)
-    axB.set_ylim(-0.7, len(o) - 0.3)
+    # B spectrum-combination distributions
+    d12 = pd.read_csv(os.path.join(RES, "Table30_12spectrum_combinations.csv"))
+    d13_path = os.path.join(RES, "Table31_13spectrum_combinations.csv")
+    if not os.path.exists(d13_path):
+        d13_path = os.path.join(BASE, "gh_clone", "02_results", "Table31_13spectrum_combinations.csv")
+    d13 = pd.read_csv(d13_path)
+    axB = fig.add_axes([0.300, 0.075, 0.570, 0.205])
+    rng = np.random.default_rng(20261215)
+    rows = [(d12.D.values, "12 spectra\n(48 combinations)", "#64748B"),
+            (d13.D.values, "13 spectra\n(24 combinations)", "#0E7490")]
+    for j, (vals, lab, col) in enumerate(rows):
+        yj = j + rng.uniform(-0.13, 0.13, len(vals))
+        axB.scatter(vals, yj, s=11, facecolor=col, edgecolor="white", linewidth=0.35,
+                    alpha=0.85, zorder=3)
+        med = float(np.median(vals))
+        axB.plot([med, med], [j - 0.24, j + 0.24], color=INK, lw=1.2, zorder=4)
+        axB.text(0.047, j + 0.27, f"median {med:+.3f}", ha="right", va="bottom",
+                 fontsize=5.6, color=SLATE)
+    axB.axvline(0, color=MUTED, ls=(0, (3, 3)), lw=0.8, zorder=1)
+    axB.set_yticks([0, 1]); axB.set_yticklabels([r[1] for r in rows], fontsize=6.0)
+    axB.set_ylim(-0.55, 1.55)
+    axB.set_xlim(-0.030, 0.050); axB.set_xticks([-0.02, 0, 0.02, 0.04])
+    axB.set_xticklabels(["-0.02", "0", "0.02", "0.04"], fontsize=6.2)
+    axB.set_xlabel("D across spectrum combinations", fontsize=6.8)
     style_axes(axB, grid="x"); axB.tick_params(axis="y", length=0, pad=2)
-    axB.text(1.00, len(o) - 0.55, "15/18 > 0", transform=axB.get_yaxis_transform(),
-             ha="right", va="bottom", fontsize=6.3, fontweight="bold")
-    hb = [Line2D([0], [0], marker="o", color="none", markerfacecolor=AXC[a],
-                 markeredgecolor="white", markersize=4.4, label=AXLAB[a]) for a in AXORDER]
-    axB.legend(handles=hb, loc="lower right", bbox_to_anchor=(1.0, 0.0), ncol=4, frameon=False,
-               fontsize=5.6, handletextpad=0.25, columnspacing=0.7, borderpad=0, labelspacing=0.2)
-    panel(axB, "B", x=-0.09, y=1.03)
+    axB.text(0.047, 0.42, "28/48 < 0", ha="right", va="bottom", fontsize=5.8, color=SLATE)
+    axB.text(0.047, 1.42, "24/24 > 0", ha="right", va="bottom", fontsize=5.8, color=SLATE)
+    panel(axB, "B", x=-0.219, y=1.16)
 
-    save(fig, "Figure6", 180, 190)
+    save(fig, "Figure6", 180, 150)
     print("F6", d[["lab", "D", "P_perm"]].to_string())
 
 
@@ -650,7 +676,7 @@ def fig6():
 def fig7():
     t4 = pd.read_csv(os.path.join(RES, "Table4_coloc.csv"))
     t7 = pd.read_csv(os.path.join(RES, "v12", "Table7b_coloc_BF.csv"))
-    scen_path = os.path.join(RES, "v12", "Table7d_coloc_scenarios_p12e5.csv")
+    scen_path = os.path.join(RES, "Table7_coloc_sensitivity.csv")
     t7d = pd.read_csv(scen_path) if os.path.exists(scen_path) else None
 
     gmap = t4.dropna(subset=["gene_name"]).drop_duplicates("gene")[["gene", "gene_name"]]
@@ -686,8 +712,8 @@ def fig7():
     axA.set_xlabel("PP.H4 (p12 = 1e-5)")
     axA.set_ylim(-0.7, len(c) - 0.3)
     style_axes(axA, grid="x"); axA.tick_params(axis="y", length=0)
-    axA.text(0.0, 1.015, "12 combinations, PP.H4 at p12 = 1e-5", transform=axA.transAxes,
-             fontsize=5.8, color=SLATE, va="bottom", ha="left")
+    axA.text(0.0, 1.015, "12 selected at p12 = 1e-4; shown at 1e-5", transform=axA.transAxes,
+             fontsize=5.5, color=SLATE, va="bottom", ha="left")
     panel(axA, "A", x=-0.26, y=1.04)
 
     # B prior heat map
@@ -731,7 +757,7 @@ def fig7():
         s.set_visible(False)
     axB.axvline(3.5, color=INK, lw=1.1, zorder=4)
     axB.text(1.5, -0.78, "prior p12", ha="center", va="center", fontsize=6.3, color=SLATE)
-    axB.text(4.5, -0.78, "robustness\n(p12 = 1e-5)", ha="center", va="center", fontsize=6.0,
+    axB.text(4.5, -0.78, "robustness\n(p12 = 1e-4)", ha="center", va="center", fontsize=6.0,
              color=SLATE, linespacing=1.25)
     axB.set_xlabel("Prior p12 / sensitivity scenario", labelpad=6, fontsize=6.3)
     panel(axB, "B", x=-0.28, y=1.05)
@@ -750,8 +776,8 @@ def fig7():
 def fig8():
     rv = pd.read_csv(os.path.join(RES, "reverse_MR_results_v15.csv"))
     rv = rv[rv.beta.notna()].copy()
-    # five pair labels repeat another label's instrument set; plotting them would
-    # stack identical points, so the forest shows only the 19 distinct estimates
+    ## Five pair labels repeat another label's instrument set; plotting them would
+    ## stack identical points, so the forest shows only the 19 distinct estimates.
     rv = rv.drop_duplicates(subset=["pheno", "beta", "se", "p"]).reset_index(drop=True)
     rv["lci"] = rv.beta - 1.96 * rv.se; rv["uci"] = rv.beta + 1.96 * rv.se
     rv["axis"] = rv.pheno.map(AX_OF).replace({"Metabolic-liver": "Metab"})
@@ -767,12 +793,12 @@ def fig8():
     fig = plt.figure(figsize=(180 / 25.4, 158 / 25.4))
 
     # A reverse forest: label strip + forest, outer width matches the B+C row below
-    axLab = fig.add_axes([0.020, 0.590, 0.205, 0.300])
+    axLab = fig.add_axes([0.000, 0.575, 0.145, 0.310])
     axLab.set_xlim(0, 1); axLab.set_ylim(-0.7, len(rv) - 0.3)
     for s in axLab.spines.values():
         s.set_visible(False)
     axLab.set_xticks([]); axLab.set_yticks([])
-    axA = fig.add_axes([0.240, 0.590, 0.720, 0.300])
+    axA = fig.add_axes([0.150, 0.575, 0.810, 0.310])
     for i, r in rv.iterrows():
         c = AXC[r.axis]
         is_wald = str(r.method).lower().startswith("wald")
@@ -780,7 +806,7 @@ def fig8():
         axA.scatter([r.beta], [i], s=26, marker=AX_MARKER[r.axis],
                     facecolor=("white" if is_wald else c), edgecolor=(c if is_wald else "white"),
                     linewidth=(0.9 if is_wald else 0.7), zorder=5)
-        axLab.text(1.0, i, r.lab, ha="right", va="center", fontsize=5.6, color=INK)
+        axLab.text(1.0, i, r.lab, ha="right", va="center", fontsize=5.3, color=INK)
         plab = f"{r.p:.1e}" if r.p < 0.01 else (f"{r.p:.3f}" if r.p < 0.1 else f"{r.p:.2f}")
         axA.text(1.02, i, plab, transform=axA.get_yaxis_transform(), va="center", ha="left",
                  fontsize=5.8, color=SLATE)
@@ -789,7 +815,7 @@ def fig8():
     axA.axvline(0, color=MUTED, lw=0.9, ls=(0, (3, 3)), zorder=1)
     axA.set_yticks([])
     axA.set_xlim(-0.34, 0.38); axA.set_xticks([-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3])
-    axA.set_xlabel("Reverse IVW or Wald estimate (SD taxon per log-odds of disease)", fontsize=6.6)
+    axA.set_xlabel("Reverse MR estimate (SD taxon per log-odds)", fontsize=6.6, labelpad=1.5)
     axA.set_ylim(-0.7, len(rv) - 0.3)
     style_axes(axA, grid="x"); axA.tick_params(axis="y", length=0, pad=2)
     h = [Line2D([0], [0], marker="o", color="none", markerfacecolor=GUT, markeredgecolor="white",
@@ -798,10 +824,10 @@ def fig8():
                 markersize=4.8, label="Wald ratio")]
     axA.legend(handles=h, loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=2, frameon=False,
                fontsize=5.6, handletextpad=0.3, columnspacing=1.0)
-    panel(axLab, "A", x=-0.05, y=1.02)
+    panel(axLab, "A", x=0.0, y=1.02)
 
     # B taxon LOO
-    axB = fig.add_axes([0.090, 0.080, 0.330, 0.395])
+    axB = fig.add_axes([0.150, 0.080, 0.380, 0.395])
     axB.hist(taxa, bins=34, color="#BFD9EE", edgecolor="white", lw=0.4, zorder=3)
     axB.axvline(full, color=INK, ls=(0, (4, 3)), lw=1.1, zorder=4)
     axB.set_xlabel("D after removing one taxon")
@@ -812,7 +838,7 @@ def fig8():
     panel(axB, "B", x=-0.20, y=1.04)
 
     # C endpoint LOO
-    axC = fig.add_axes([0.560, 0.080, 0.400, 0.395])
+    axC = fig.add_axes([0.555, 0.080, 0.405, 0.395])
     epi["axis"] = epi.label.map(AX_OF)
     epi["lab"] = epi.label.map(PH_LAB)
     epi = epi.sort_values("D").reset_index(drop=True)
@@ -837,3 +863,4 @@ def fig8():
 if __name__ == "__main__":
     fig1(); fig2(); fig3(); fig4(); fig5(); fig6(); fig7(); fig8()
     print("ALL DONE")
+
