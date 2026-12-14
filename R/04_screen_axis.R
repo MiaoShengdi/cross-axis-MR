@@ -172,7 +172,7 @@ fwrite(data.table(r_mantel = r_mantel, p_mantel = p_mantel),
        file.path(OUT, "Table19_mantel.csv"))
 cat("Mantel r =", round(r_mantel, 4), " p =", p_mantel, "\n")
 
-## ---------- leave-one-pair-out for the six same-spectrum pairs (Table S4F) --
+## ---------- leave-one-pair-out for the seven same-spectrum pairs (Table S4F)
 sp_pairs <- pairs_u[same_spectrum == 1 & same_axis == 1, .(a, b)]
 if (nrow(sp_pairs)) {
   loo <- rbindlist(lapply(seq_len(nrow(sp_pairs)), function(i) {
@@ -181,15 +181,18 @@ if (nrow(sp_pairs)) {
     f <- lm(r ~ same_axis_i + same_spectrum, data = sub)
     data.table(dropped = paste(drop_a, drop_b, sep = " -> "),
                beta_spectrum = coef(f)["same_spectrum"],
-               beta_axis = coef(f)["axis_only"],
+               beta_axis = coef(f)["same_axis_i"],
                r2 = summary(f)$r.squared)
   }))
-  f_all <- lm(r ~ same_axis_i + same_spectrum,
-              data = pairs_u[!(paste(a, b) %in% c(paste(sp_pairs$a, sp_pairs$b),
-                                                paste(sp_pairs$b, sp_pairs$a)))])
-  loo <- rbind(loo, data.table(dropped = "all six removed",
-                               beta_spectrum = coef(f_all)["same_spectrum"],
-                               beta_axis = coef(f_all)["axis_only"],
+  ## With all seven same-spectrum pairs removed the spectrum indicator is
+  ## constant, so the joint model is not identified. Report the axis-only fit
+  ## and leave the spectrum coefficient empty rather than returning NA rows.
+  keep_all <- !(paste(pairs_u$a, pairs_u$b) %in%
+                  c(paste(sp_pairs$a, sp_pairs$b), paste(sp_pairs$b, sp_pairs$a)))
+  f_all <- lm(r ~ same_axis_i, data = pairs_u[keep_all])
+  loo <- rbind(loo, data.table(dropped = "all seven removed",
+                               beta_spectrum = NA_real_,
+                               beta_axis = coef(f_all)["same_axis_i"],
                                r2 = summary(f_all)$r.squared))
   fwrite(loo, file.path(OUT, "Table18_loo_spectrum.csv"))
 }

@@ -103,6 +103,7 @@ Rscript R/03_run_mr.R                # or one script at a time
 | `R/04b_sample_overlap.R` | control-sample overlap against pair-level Z correlation |
 | `R/04c_recurrence_null.R` | cross-axis and within-axis recurrence against a cell-resampling null (10,000 draws without replacement, seed 20240103) |
 | `R/04d_degree_preserving.R` | recurrence null with both margins fixed (200,000 2×2 swaps, thinning 20, burn-in 2,000, seed 20240103) |
+| `R/04e_spectrum_permutation.R` | spectrum coefficient with spectrum labels permuted within each axis (10,000 permutations, seed 20261211; `Table22b_spectrum_permutation.csv`) |
 | `R/05_coloc.R` | colocalisation at p12 = 1e-4, with prior, lead-SNP and window sensitivity |
 | `R/06_robustness_power.R` | F statistics, mdes80, power, SE-inflation audit, headline numbers |
 | `R/06b_alternative_estimators.R` | weighted mode and trimmed IVW for the nominal pairs |
@@ -141,6 +142,7 @@ run; see each folder's `CODE_MAP.md`. In particular:
 | `02_results/matrix_Z.csv` | 211 × 18 matrix of MR Z scores |
 | `02_results/axis_test.csv`, `null_H2.csv` | observed D and its 10,000-permutation null |
 | `02_results/Table22_spectrum_regression.csv` | axis versus spectrum regression on 153 unordered pairs |
+| `02_results/Table22b_spectrum_permutation.csv` | within-axis endpoint-label permutation for the spectrum coefficient |
 | `02_results/Table18_loo_spectrum.csv` | leave-one-pair-out refits |
 | `02_results/Table17_sample_overlap.csv` | control overlap per phenotype pair |
 | `02_results/Table16_recurrence.csv` | recurrence counts and cell-resampling P |
@@ -174,7 +176,7 @@ numbers the manuscript is built on.
 | axis-label permutation P for D | 0.0012 |
 | D after removing four nested pairs | 0.0415 (P = 0.023) |
 | D after representing each of 12 spectra once | −0.0148 (P = 0.708) |
-| spectrum regression: axis / spectrum / R² | 0.0100 (P = 0.662) / 0.4056 (P = 1.3×10⁻¹⁵) / 0.401 |
+| spectrum regression: axis / spectrum / R² | 0.0100 (P = 0.662) / 0.4056 (P_perm = 6.0×10⁻⁴) / 0.401 |
 | cross-axis recurrence, cell null | 34 observed vs 33.1 expected (P = 0.45) |
 | within-axis recurrence, cell null | 23 vs 15.7 (P = 0.015) |
 | cross-axis recurrence, both margins fixed | 34 vs 36.6 (P = 0.91) |
@@ -203,6 +205,10 @@ Three things to keep in mind when comparing with the submitted tables.
   not share a spectrum. A non-overlapping coding (`axis_only + spectrum`) gives
   0.4156 for the same fitted surface; that is a total contrast against pairs
   sharing neither, not the adjusted coefficient, and is not reported.
+- The 153 endpoint pairs are not independent, so the OLS P for the spectrum
+  coefficient (1.3×10⁻¹⁵) is descriptive only. `R/04e_spectrum_permutation.R`
+  keeps the 18 × 18 correlation matrix fixed and permutes spectrum labels among
+  endpoints within each axis; the reported P is 6.0×10⁻⁴.
 - The axis-label permutation redistributes the four axis labels but does not
   hold spectrum membership fixed. It therefore calibrates the naive partition;
   the spectrum term in the regression is what separates axis from spectrum.

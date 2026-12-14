@@ -18,6 +18,7 @@ steps <- c(
   "04b_sample_overlap.R",
   "04c_recurrence_null.R",
   "04d_degree_preserving.R",
+  "04e_spectrum_permutation.R",
   "05_coloc.R",
   "06_robustness_power.R",
   "06b_alternative_estimators.R",
