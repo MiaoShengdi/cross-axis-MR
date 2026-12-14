@@ -1,4 +1,4 @@
-## run_all.R  --  run the whole pipeline in order
+﻿## run_all.R  --  run the whole pipeline in order
 ##
 ##   Rscript run_all.R            # everything
 ##   Rscript run_all.R 03 04      # only the scripts whose number starts with 03 or 04
@@ -17,9 +17,12 @@ steps <- c(
   "04_screen_axis.R",
   "04b_sample_overlap.R",
   "04c_recurrence_null.R",
+  "04d_degree_preserving.R",
   "05_coloc.R",
   "06_robustness_power.R",
   "06b_alternative_estimators.R",
+  "06c_equivalence.R",
+  "06d_coloc_bf.R",
   "07_export_tables.R",
   "07b_positive_controls.R",
   "08a_fig1.R",

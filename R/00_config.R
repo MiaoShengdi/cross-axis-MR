@@ -35,9 +35,11 @@ SHORT <- c(K11_IBS = "IBS", K11_IBD_STRICT = "IBD", K11_UC_STRICT2 = "UC",
 ## Phenotype spectra: phenotypes that share clinical and genetic architecture.
 ## Used to separate "same axis" from "same spectrum".
 SPECTRUM <- c(K11_IBD_STRICT = "IBD", K11_UC_STRICT2 = "IBD", K11_CD_STRICT2 = "IBD",
-              L12_PSORIASIS = "PSO", L12_PSORI_VULG = "PSO",
-              F5_DEPRESSIO = "MOOD", KRA_PSY_ANXIETY_EXMORE = "MOOD",
-              L12_ACNE = "ACNEIF", L12_ROSACEANAS = "ACNEIF")
+              K11_COELIAC = "Coeliac", K11_IBS = "IBS",
+              L12_PSORIASIS = "PSO", L12_PSORI_VULG = "PSO", L12_ATOPIC = "Atopic",
+              L12_URTICARIA = "Urticaria", L12_ACNE = "Acne", L12_ROSACEANAS = "Rosacea",
+              F5_DEPRESSIO = "MOOD", KRA_PSY_ANXIETY_EXMORE = "MOOD", G6_MIGRAINE = "Migraine",
+              NAFLD = "Liver", CIRRHOSIS_BROAD = "Liver", T2D = "Metabolic", E4_OBESITY = "Metabolic")
 
 ## Case and control counts of the 18 FinnGen R12 endpoints. Used for the
 ## control-sample overlap approximation (04b) and for the power calculation (06).

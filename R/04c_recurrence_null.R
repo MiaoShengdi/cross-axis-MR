@@ -2,14 +2,14 @@
 ##
 ## A taxon that turns up in several organ axes looks like a pleiotropic organism.
 ## With 197 taxa and 18 endpoints, however, some taxa must recur by chance. The
-## null here draws the same number of significant cells (166 at P < 0.05) at
+## null here draws the same number of significant cells (172 at P < 0.05) at
 ## random, without replacement, from the 3,798 (taxon, outcome) cells of the
 ## matrix. That keeps the matrix shape and the number of tests per axis fixed and
 ## breaks only the link between a cell and its result. Two statistics are counted
 ## on the unique taxon names (211 rows collapse to 197 names):
 ##   (1) cross-axis recurrence : taxa whose significant pairs span 2+ axes
 ##   (2) within-axis recurrence: taxon-by-axis blocks holding 2+ significant pairs
-## Both are also evaluated in the stricter P < 0.01 layer (25 cells).
+## Both are also evaluated in the stricter P < 0.01 layer (24 cells).
 ##
 ## Input : 02_results/MR_primary.csv
 ## Output: 02_results/Table16_recurrence.csv, Table16b_axis_rates.csv,

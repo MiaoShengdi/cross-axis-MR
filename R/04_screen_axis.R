@@ -31,6 +31,9 @@ pairs[, same_spectrum := {
   !is.na(sa) & !is.na(sb) & sa == sb
 }]
 pairs[, r := cm[cbind(a, b)]]
+## Unordered pairs in the same order as upper.tri(); names, not positions,
+## resolve the correlation so that column order cannot misalign the axis vector.
+pairs_u <- pairs[a < b]
 
 within  <- pairs[same_axis == TRUE,  mean(r, na.rm = TRUE)]
 between <- pairs[same_axis == FALSE, mean(r, na.rm = TRUE)]
@@ -43,12 +46,13 @@ set.seed(20261209)
 n_perm <- 10000
 null <- numeric(n_perm)
 axvec <- AXIS_OF[PHENOS]
+## One value per unordered pair. Indexing the 306 ordered rows with a
+## 153-length logical recycles and silently mispairs endpoints.
+r_u <- pairs_u$r
 for (i in seq_len(n_perm)) {
-  perm <- sample(axvec)
-  same <- outer(perm, perm, "==")
-  m <- mean(pairs$r[ same[upper.tri(same)] | t(same)[upper.tri(same)] ], na.rm = TRUE)
-  n <- mean(pairs$r[!same[upper.tri(same)] & !t(same)[upper.tri(same)] ], na.rm = TRUE)
-  null[i] <- m - n
+  perm <- setNames(sample(axvec), PHENOS)
+  s <- perm[pairs_u$a] == perm[pairs_u$b]
+  null[i] <- mean(r_u[s], na.rm = TRUE) - mean(r_u[!s], na.rm = TRUE)
 }
 p_perm <- (sum(null >= D) + 1) / (n_perm + 1)
 
@@ -70,10 +74,12 @@ fwrite(ax_dt, file.path(OUT, "axis_summary.csv"))
 pairs[, same_axis_i := as.integer(same_axis)]
 pairs[, same_spectrum := as.integer(same_spectrum)]
 pairs[, axis_only := as.integer(same_axis_i == 1L & same_spectrum == 0L)]
+## Rebuild after the indicator columns are added.
+pairs_u <- pairs[a < b]
 
-fit_ax <- lm(r ~ same_axis_i, data = pairs)
-fit_sp <- lm(r ~ same_spectrum, data = pairs)
-fit_bo <- lm(r ~ axis_only + same_spectrum, data = pairs)
+fit_ax <- lm(r ~ same_axis_i, data = pairs_u)
+fit_sp <- lm(r ~ same_spectrum, data = pairs_u)
+fit_bo <- lm(r ~ axis_only + same_spectrum, data = pairs_u)
 
 spec <- data.table(
   model = c("axis only", "spectrum only", "both"),
@@ -88,9 +94,9 @@ spec <- data.table(
 fwrite(spec, file.path(OUT, "Table22_spectrum_regression.csv"))
 
 ## ---------- de-duplicated sensitivity -------------------------------------
-## The 153 phenotype pairs contain six pairs of near-duplicate endpoints (three
-## IBD definitions, two psoriasis, two mood, two acneiform). Drop those pairs and
-## redo the contrast, then permute the axis labels on the reduced set.
+## The 153 phenotype pairs contain seven same-spectrum pairs (three IBD
+## definitions, two psoriasis, two mood, two liver, two metabolic). Drop those
+## pairs and redo the contrast, then permute the axis labels on the reduced set.
 sp_of <- SPECTRUM[PHENOS]
 is_dup_pair <- function(a, b) {
   sa <- SPECTRUM[a]; sb <- SPECTRUM[b]
@@ -109,7 +115,7 @@ null_dedup <- vapply(seq_len(10000), function(i) {
 }, numeric(1))
 p_dedup <- (sum(null_dedup >= D_dedup) + 1) / 10001
 
-fwrite(data.table(scenario = c("all 153 phenotype pairs", "six spectrum pairs removed"),
+fwrite(data.table(scenario = c("all 153 phenotype pairs", "seven same-spectrum pairs removed"),
                   n_pairs = c(nrow(pairs), nrow(sub)),
                   D = c(D, D_dedup),
                   p_perm = c(p_perm, p_dedup)),
@@ -166,11 +172,11 @@ fwrite(data.table(r_mantel = r_mantel, p_mantel = p_mantel),
 cat("Mantel r =", round(r_mantel, 4), " p =", p_mantel, "\n")
 
 ## ---------- leave-one-pair-out for the six same-spectrum pairs (Table S4F) --
-sp_pairs <- pairs[same_spectrum == 1 & same_axis == 1, .(a, b)]
+sp_pairs <- pairs_u[same_spectrum == 1 & same_axis == 1, .(a, b)]
 if (nrow(sp_pairs)) {
   loo <- rbindlist(lapply(seq_len(nrow(sp_pairs)), function(i) {
     drop_a <- sp_pairs$a[i]; drop_b <- sp_pairs$b[i]
-    sub <- pairs[!(a == drop_a & b == drop_b) & !(a == drop_b & b == drop_a)]
+    sub <- pairs_u[!(a == drop_a & b == drop_b) & !(a == drop_b & b == drop_a)]
     f <- lm(r ~ axis_only + same_spectrum, data = sub)
     data.table(dropped = paste(drop_a, drop_b, sep = " -> "),
                beta_spectrum = coef(f)["same_spectrum"],
@@ -178,7 +184,7 @@ if (nrow(sp_pairs)) {
                r2 = summary(f)$r.squared)
   }))
   f_all <- lm(r ~ axis_only + same_spectrum,
-              data = pairs[!(paste(a, b) %in% c(paste(sp_pairs$a, sp_pairs$b),
+              data = pairs_u[!(paste(a, b) %in% c(paste(sp_pairs$a, sp_pairs$b),
                                                 paste(sp_pairs$b, sp_pairs$a)))])
   loo <- rbind(loo, data.table(dropped = "all six removed",
                                beta_spectrum = coef(f_all)["same_spectrum"],
