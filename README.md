@@ -197,6 +197,11 @@ Three things to keep in mind when comparing with the submitted tables.
   build regressed both orders of each pair (306 rows), which left the
   coefficients unchanged but halved the residual degrees of freedom and
   understated the P values.
+- The joint spectrum model uses non-overlapping indicators: `axis_only` (same
+  axis, no shared spectrum) and `spectrum` (shared spectrum, which in this panel
+  always implies the same axis). With overlapping indicators (`same_axis +
+  same_spectrum`) the spectrum coefficient is 0.4056 on the same fitted surface;
+  the manuscript reports the non-overlapping parameterisation (0.4156).
 - The axis-label permutation redistributes the four axis labels but does not
   hold spectrum membership fixed. It therefore calibrates the naive partition;
   the spectrum term in the regression is what separates axis from spectrum.
