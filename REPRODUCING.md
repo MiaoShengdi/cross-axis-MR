@@ -27,6 +27,20 @@ P < 0.05 / 0.01 / 0.001; **0** at FDR < 0.05; Q > df in **2,208** pairs.
 Against the archived `MR_primary.csv`, the maximum absolute differences are
 below 1e-12 for beta, SE and P.
 
+## Instrument-threshold ladder
+
+```
+Rscript R/13_threshold_ladder.R
+```
+
+Writes `02_results/Table_S13_threshold_ladder.csv`. Expected: at
+P < 1e-5, **211** taxa, **2,804** records, **3,798** pairs, **172 / 24** at
+P < 0.05 / 0.01; at P < 1e-6, **175** taxa, **336** records, **3,150** possible
+pairs, **2,862** estimable, **1,530** IVW, **179 / 46**; at P < 5e-8, **27**
+taxa, **30** records, **486** possible pairs, **378** estimable, **54** IVW,
+**52 / 26**. The ladder re-selects and re-prunes instruments at each threshold,
+so these are not nested subsets of the primary 24 pairs.
+
 ## Axis statistic and its nulls
 
 ```
