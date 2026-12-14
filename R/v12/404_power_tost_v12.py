@@ -7,6 +7,11 @@
 ##   02_results/v12/Table29_tost_all_pairs.csv   3,798 对 × 三档界值
 ##   02_results/v12/Table29b_tost_by_endpoint.csv
 ## ============================================================
+## NOTE (v33.7): the mdes80/power values here use the Q-inflated primary SE.
+## They are NOT the design-SE values reported in Table 28/S9. The
+## authoritative power calculation is R/06_robustness_power.R; this script
+## is retained for the TOST tables (Table29*).
+## ============================================================
 import os
 import math
 import numpy as np

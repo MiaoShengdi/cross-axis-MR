@@ -582,7 +582,7 @@ def fig5():
 def fig6():
     d = pd.read_csv(os.path.join(BASE, "200_revision_round10", "D_sets_v22_R.csv"))
     lab_map = {"all 18": "All 18 endpoints",
-               "remove 4 nested pairs": "Within-family pairs removed",
+               "remove 4 within-family pairs": "Within-family pairs removed",
                "16 remove IBD + psoriasis vulgaris": "16-endpoint set",
                "exclude depression + anxiety": "\u2212 mood (16)",
                "exclude NAFLD + cirrhosis": "\u2212 liver (16)",

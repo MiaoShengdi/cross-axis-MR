@@ -60,14 +60,14 @@ analyse <- function(cols, label, drop_pairs = NULL, n_boot = 5000, n_perm = 1000
              stringsAsFactors = FALSE)
 }
 
-nested <- matrix(c("K11_IBD_STRICT", "K11_UC_STRICT2",
+within_family <- matrix(c("K11_IBD_STRICT", "K11_UC_STRICT2",
                    "K11_IBD_STRICT", "K11_CD_STRICT2",
                    "K11_UC_STRICT2", "K11_CD_STRICT2",
                    "L12_PSORIASIS",  "L12_PSORI_VULG"), ncol = 2, byrow = TRUE)
 
 rows <- list()
 rows[[1]] <- analyse(PHENOS, "all 18")
-rows[[2]] <- analyse(PHENOS, "remove 4 nested pairs", drop_pairs = nested)
+rows[[2]] <- analyse(PHENOS, "remove 4 within-family pairs", drop_pairs = within_family)
 rows[[3]] <- analyse(setdiff(PHENOS, c("K11_IBD_STRICT", "L12_PSORI_VULG")),
                      "16 remove IBD + psoriasis vulgaris")
 ref12 <- setdiff(PHENOS, c("K11_UC_STRICT2", "K11_CD_STRICT2", "L12_PSORI_VULG",
