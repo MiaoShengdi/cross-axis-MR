@@ -53,7 +53,7 @@ Rscript R/04i_D_sets.R          # 11 endpoint sets, incl. 0.0415 and 0.0509
 
 Expected: 12-spectrum range **−0.0148 to +0.0113**, median **−0.0014**,
 28/48 negative; 13-spectrum range **0.0071 to 0.0328**, median **0.0208**,
-24/24 positive; nested-pair removal **0.0415** (P = 0.023); 16-endpoint set
+24/24 positive; within-family pair removal **0.0415** (P = 0.023); 16-endpoint set
 **0.0509** (P = 0.017).
 
 ## Outcome-only baseline
@@ -89,10 +89,14 @@ reimplementation for the nominal pairs and does not reproduce Table S11 line by
 line; see `data/README.md`.
 
 `R/12b_BF43.R` converts the archived posteriors to a prior-free BF43:
-`BF43 = (PP.H4/PP.H3) * (p1*p2*(nsnps-1)/p12)`. The `(nsnps-1)` term is the
-coloc prior for H3. For FAM163B this gives **15.2**, not 4.2e-3; omitting the
-term inflates the evidence for H3 by a factor of about 3,500 and reverses the
-direction of the colocalisation conclusion. The script expects
+`BF43 = (PP.H4/PP.H3) * (p1*p2/p12)`. In `coloc::coloc.abf` the H3 prior is
+`p1*p2` and the H4 prior is `p12`; dividing the posterior H4:H3 odds by
+`p12/(p1*p2)` leaves a Bayes factor that does not depend on the prior. For
+FAM163B (ENSG00000196990, ABO locus) this gives **0.0042**, which favours two
+distinct signals (H3) over a shared variant by about **237:1**. Across all 588
+gene-endpoint combinations the maximum BF43 is **0.034** and none exceeds 1;
+the 12 posteriors above 0.5 at p12 = 1e-4 are therefore prior-driven, not
+colocalisation evidence. The script expects
 `02_results/coloc_results_archived.csv` from `12_coloc_eqtlcat.R`.
 
 ## Figures

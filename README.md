@@ -185,7 +185,7 @@ numbers the manuscript is built on.
 | median power at OR 1.10 / median mdes80 | 0.227 / 1.157 |
 | colocalisation: combinations / > 0.5 at p12 = 1e-4 / at 1e-5 | 588 / 12 / 1 |
 | FAM163B–type 2 diabetes BF43 at p12 = 1e-6, 1e-5, 1e-4 | 4.23×10⁻³ / 4.24×10⁻³ / 4.26×10⁻³ (favours two distinct variants) |
-| outcome-only baseline D (1,500 variants) | 0.1029 (P = 0.0002) |
+| outcome-only baseline D (1,500 variants) | 0.1044 (P = 0.0001) |
 | reverse MR | 24 pairs → 19 estimates |
 | positive controls reaching nominal P < 0.05 | 0 / 3 |
 | Q > df / maximum Q / maximum SE inflation | 2,208 (58.1%) / 232.5 / 15.2-fold |

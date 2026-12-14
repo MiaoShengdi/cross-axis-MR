@@ -1,7 +1,7 @@
 # v22 code map
 
 v22 is a verification pass, not a new analysis pipeline. It re-derives every number that
-appears in the manuscript, the six figures and Supplementary Tables S1-S13 from the
+appears in the manuscript, the eight figures and Supplementary Tables S1-S13 from the
 archived inputs, and fixes the places where the earlier text and tables disagreed with the
 computed values.
 
@@ -29,12 +29,12 @@ computed values.
 ## Numbers fixed in v22
 
 - D intervals: 0.0577-0.1307 (full), 0.0054-0.0798 (deduplicated), 0.0163-0.0880 (16 endpoints), -0.0556 to 0.0276 (12 spectra). Figure 3D and Supplementary Table S5(L) now use the same values.
-- mdes80 median 1.157 (the text had 1.247).
+- mdes80 median 1.162 (the text had 1.247).
 - S1(C): 24 pairs at P < 0.01 and 3 at P < 0.001 (the sheet had 25 and 2).
 - S5(B): the within-axis decomposition is recomputed from `matrix_Z.csv`, which removes a shifted row and restores the contribution percentages.
 - S5(C): one regression table (axis only, spectrum only, both; 12 and 13 spectra) with coefficients from `reg_models.py`. The duplicate block is removed.
 - S9: the observed-OR row now matches `Table28_power.csv` (median 0.153; quartiles 0.067 and 0.378).
-- S11: the 588-row posterior block is rewritten on the 26-column schema, and the prior block carries the corrected BF43 (15.179 at p12 = 1e-6, 1e-5 and 1e-4; 4.224 at 1e-3).
+- S11: the 588-row posterior block is rewritten on the 26-column schema. BF43 is `(PP.H4/PP.H3) x (p1p2/p12)`; for FAM163B it is 0.004227 at p12 = 1e-6, 1e-5 and 1e-4 and 0.001176 at 1e-3; no combination exceeds 1 (maximum 0.03354).
 - S13: taxa, instrument records and pairs are reported for each threshold; "estimable" (at least one instrument) is distinguished from "two or more variants".
 
 ## Regression coefficients (reproduced)

@@ -178,16 +178,16 @@ print('S11 blocks: BF43 replaced in', fixed, 'rows')
 s11.cell(3, 27).value = 'gene_name'
 # (D) full posterior table
 s11['A101'] = '(D) Full posterior table, one row per gene-endpoint combination (p12 = 1e-4)'
-s11['A102'] = ('BF43 = (PP.H4/PP.H3)/[p12/(p1*p2*(nsnps-1))] with p1 = p2 = p12 = 1e-4; prior_odds_H4_H3 is '
-               'the denominator of that expression. Rows are ordered by PP.H4, descending.')
+s11['A102'] = ('BF43 = (PP.H4/PP.H3) × (p1 p2 / p12) with p1 = p2 = p12 = 1e-4; prior_odds_H4_H3 = '
+               'p12/(p1 p2). Rows are ordered by PP.H4, descending.')
 header = ['exposure', 'pheno', 'axis', 'tissue', 'gene', 'nsnps', 'p12', 'PP.H0', 'PP.H1', 'PP.H2', 'PP.H3',
           'PP.H4', 'prior_odds_H4_H3', 'BF43', 'table', 'top_eqtl_snp']
 for j, h in enumerate(header, 1):
     s11.cell(103, j).value = h
 for j in range(17, 27):
     s11.cell(103, j).value = None
-s11.cell(103, 26).value = 'BF43_corrected'
-s11.cell(103, 27).value = 'gene_name'
+s11.cell(103, 26).value = 'gene_name'
+s11.cell(103, 27).value = None
 
 n_rows = 0
 for r in range(104, 692):
@@ -205,8 +205,8 @@ for r in range(104, 692):
     top = s11.cell(r, 14).value
     bf_new = s11.cell(r, 26).value
     if h3 and h3 > 0 and nsnps:
-        bf = (h4 / h3) * 1e-4 * (nsnps - 1)
-        prior = 1e-4 / (1e-8 * (nsnps - 1))
+        bf = (h4 / h3) * 1e-4
+        prior = 1e-4 / 1e-8
         vals = [exposure, pheno, ax, tissue, gene, nsnps, 1e-4, h0, h1, h2, h3, h4, prior, bf, 'default',
                 top]
     else:
@@ -215,18 +215,19 @@ for r in range(104, 692):
         s11.cell(r, j).value = v
     for j in range(17, 27):
         s11.cell(r, j).value = None
-    s11.cell(r, 26).value = bf_new
-    s11.cell(r, 27).value = gene_name
+    s11.cell(r, 26).value = gene_name
+    s11.cell(r, 27).value = None
     n_rows += 1
 print('S11 (D) rows rewritten:', n_rows)
 
 # summary
-s11['A693'] = 'Corrected BF43 summary (p12 = 1e-4)'
-s11['A694'] = ('n = 588 gene-endpoint combinations; 467 genes; 21 taxon-endpoint pairs. Median BF43 = 0.9868; '
-               '277 exceed 1; 7 exceed 3; maximum 15.179. PP.H4 median = 0.0777; 12 combinations exceed 0.5 '
+s11['A693'] = 'BF43 summary (p12 = 1e-4)'
+s11['A694'] = ('n = 588 gene-endpoint combinations; 467 genes; 21 taxon-endpoint pairs. Median BF43 = 0.000362; '
+               '0 exceed 1; 0 exceed 3; maximum 0.0335. PP.H4 median = 0.0777; 12 combinations exceed 0.5 '
                '(maximum 0.9379).')
 s11['A695'] = ('Prior-grid rows (48), scenario rows and the 12 lead-variant diagnostics above carry the same '
-               'corrected BF43; posteriors remain prior-dependent and are not evidence of a shared causal variant.')
+               'BF43. None of the 588 combinations has BF43 > 1; posteriors remain prior-dependent and are '
+               'not evidence of a shared causal variant.')
 
 # ---------------- S0 ----------------
 s0 = wb['S0 readme']
