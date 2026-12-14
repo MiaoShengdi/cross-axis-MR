@@ -303,17 +303,17 @@ def fig3():
     Rm = Z[order].corr(method="spearman").values
     labs = [PH_LAB[p] for p in order]
 
-    fig = plt.figure(figsize=(180 / 25.4, 245 / 25.4))
+    fig = plt.figure(figsize=(180 / 25.4, 118 / 25.4))
 
-    # A heat map
-    axA = fig.add_axes([0.140, 0.520, 0.620, 0.4555])
+    # A heat map (left, square)
+    axA = fig.add_axes([0.085, 0.397, 0.330, 0.505])
     cmap = cmap_from(["#2E5E8C", "#7FB2D1", "#FFFFFF", "#F7B7A8", "#C0392B"])
     data = np.ma.array(Rm, mask=np.eye(len(order), dtype=bool))
     im = axA.imshow(data, cmap=cmap, vmin=-0.35, vmax=0.75, interpolation="nearest", aspect="equal")
     for b in [4.5, 10.5, 13.5]:
         axA.axhline(b, color="white", lw=3.0)
         axA.axvline(b, color="white", lw=3.0)
-    axA.set_xticks(range(len(order))); axA.set_xticklabels(labs, rotation=58, ha="right", fontsize=6.4)
+    axA.set_xticks(range(len(order))); axA.set_xticklabels(labs, rotation=45, ha="right", fontsize=6.2)
     axA.set_yticks(range(len(order))); axA.set_yticklabels(labs, fontsize=6.4)
     axA.tick_params(length=0, pad=8)
     for s in axA.spines.values():
@@ -326,11 +326,11 @@ def fig3():
     for i, p in enumerate(order):
         axA.add_patch(Rectangle((i / n, -0.0145), 0.86 / n, 0.008, transform=axA.transAxes,
                                 color=AXC[AX_OF[p]], lw=0, clip_on=False))
-    cax = fig.add_axes([0.300, 0.418, 0.310, 0.008])
+    cax = fig.add_axes([0.160, 0.075, 0.180, 0.009])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[-0.2, 0, 0.2, 0.4, 0.6])
     cb.outline.set_visible(False)
     cb.ax.tick_params(length=2.2, width=0.5, labelsize=6.2, pad=2)
-    fig.text(0.455, 0.430, "Spearman $r$", fontsize=6.8, ha="center", va="bottom")
+    fig.text(0.250, 0.092, "Spearman $r$", fontsize=6.8, ha="center", va="bottom")
     panel(axA, "A", x=-0.17, y=1.0, size=12.5)
 
     # B dumbbells
@@ -340,7 +340,7 @@ def fig3():
     d = d[d.axis.isin(AXORDER)].copy()
     d["ord"] = d.axis.map({a: i for i, a in enumerate(AXORDER)})
     d = d.sort_values(["ord", "within"], ascending=[True, True]).reset_index(drop=True)
-    axB = fig.add_axes([0.235, 0.040, 0.690, 0.330])
+    axB = fig.add_axes([0.560, 0.100, 0.405, 0.800])
     y = np.arange(len(d))
     for i, r in d.iterrows():
         c = AXC[r.axis]
@@ -366,7 +366,7 @@ def fig3():
                handletextpad=0.3, columnspacing=0.9, fontsize=5.8)
     panel(axB, "B", x=-0.19, y=1.02)
 
-    save(fig, "Figure3", 180, 245)
+    save(fig, "Figure3", 180, 118)
     print("F3", Rm.shape)
 
 
@@ -670,7 +670,7 @@ def fig7():
     fig = plt.figure(figsize=(180 / 25.4, 120 / 25.4))
 
     # A PP.H4
-    axA = fig.add_axes([0.150, 0.140, 0.300, 0.740])
+    axA = fig.add_axes([0.105, 0.130, 0.360, 0.750])
     c = full[np.isclose(full.p12, 1e-5)].sort_values("pp").tail(12).reset_index(drop=True)
     for i, r in c.iterrows():
         col = "#1D4ED8" if r.pp > 0.5 else "#64748B"
@@ -691,7 +691,7 @@ def fig7():
     panel(axA, "A", x=-0.26, y=1.04)
 
     # B prior heat map
-    axB = fig.add_axes([0.545, 0.360, 0.355, 0.480])
+    axB = fig.add_axes([0.555, 0.130, 0.360, 0.750])
     top5 = c.sort_values("pp", ascending=False).key.head(5).tolist()
     priors = [1e-6, 1e-5, 1e-4, 1e-3]
     rows_lab, mat = [], np.full((len(top5), 6), np.nan)
@@ -734,11 +734,11 @@ def fig7():
     axB.text(4.5, -0.78, "robustness\n(p12 = 1e-5)", ha="center", va="center", fontsize=6.0,
              color=SLATE, linespacing=1.25)
     axB.set_xlabel("Prior p12 / sensitivity scenario", labelpad=6, fontsize=6.3)
-    panel(axB, "B", x=-0.30, y=1.05)
-    cax = fig.add_axes([0.918, 0.430, 0.011, 0.290])
+    panel(axB, "B", x=-0.28, y=1.05)
+    cax = fig.add_axes([0.930, 0.300, 0.011, 0.400])
     mpl.colorbar.ColorbarBase(cax, cmap=cmap, norm=norm, orientation="vertical", ticks=[0, 0.5, 1.0])
     cax.tick_params(labelsize=5.4, length=1.6, pad=1.6)
-    fig.text(0.9235, 0.403, "PP.H4", fontsize=5.8, ha="center", va="center")
+    fig.text(0.9355, 0.273, "PP.H4", fontsize=5.8, ha="center", va="center")
     for s in cax.spines.values():
         s.set_linewidth(0.5); s.set_color(MUTED)
 
@@ -761,10 +761,15 @@ def fig8():
     epi = lo[lo.analysis.str.startswith("leave_endpoint")].copy()
     epi["D"] = epi.value
 
-    fig = plt.figure(figsize=(180 / 25.4, 230 / 25.4))
+    fig = plt.figure(figsize=(180 / 25.4, 158 / 25.4))
 
-    # A reverse forest
-    axA = fig.add_axes([0.300, 0.500, 0.640, 0.460])
+    # A reverse forest: label strip + forest, outer width matches the B+C row below
+    axLab = fig.add_axes([0.090, 0.555, 0.195, 0.330])
+    axLab.set_xlim(0, 1); axLab.set_ylim(-0.7, len(rv) - 0.3)
+    for s in axLab.spines.values():
+        s.set_visible(False)
+    axLab.set_xticks([]); axLab.set_yticks([])
+    axA = fig.add_axes([0.300, 0.555, 0.660, 0.330])
     for i, r in rv.iterrows():
         c = AXC[r.axis]
         is_wald = str(r.method).lower().startswith("wald")
@@ -772,13 +777,14 @@ def fig8():
         axA.scatter([r.beta], [i], s=26, marker=AX_MARKER[r.axis],
                     facecolor=("white" if is_wald else c), edgecolor=(c if is_wald else "white"),
                     linewidth=(0.9 if is_wald else 0.7), zorder=5)
+        axLab.text(1.0, i, r.lab, ha="right", va="center", fontsize=5.6, color=INK)
         plab = f"{r.p:.1e}" if r.p < 0.01 else (f"{r.p:.3f}" if r.p < 0.1 else f"{r.p:.2f}")
         axA.text(1.02, i, plab, transform=axA.get_yaxis_transform(), va="center", ha="left",
                  fontsize=5.8, color=SLATE)
     axA.text(1.02, len(rv) - 0.4, "P", transform=axA.get_yaxis_transform(), ha="left",
              va="bottom", fontsize=6.6, fontweight="bold")
     axA.axvline(0, color=MUTED, lw=0.9, ls=(0, (3, 3)), zorder=1)
-    axA.set_yticks(range(len(rv))); axA.set_yticklabels(rv.lab, fontsize=5.8)
+    axA.set_yticks([])
     axA.set_xlim(-0.34, 0.38); axA.set_xticks([-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3])
     axA.set_xlabel("Reverse IVW or Wald estimate (SD taxon per log-odds of disease)", fontsize=6.6)
     axA.set_ylim(-0.7, len(rv) - 0.3)
@@ -787,12 +793,12 @@ def fig8():
                 markersize=4.8, label="IVW"),
          Line2D([0], [0], marker="o", color="none", markerfacecolor="white", markeredgecolor=GUT,
                 markersize=4.8, label="Wald ratio")]
-    axA.legend(handles=h, loc="upper left", bbox_to_anchor=(0.0, 0.99), ncol=2, frameon=False,
+    axA.legend(handles=h, loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=2, frameon=False,
                fontsize=5.6, handletextpad=0.3, columnspacing=1.0)
-    panel(axA, "A", x=-0.22, y=1.02)
+    panel(axLab, "A", x=-0.10, y=1.02)
 
     # B taxon LOO
-    axB = fig.add_axes([0.090, 0.070, 0.330, 0.330])
+    axB = fig.add_axes([0.090, 0.080, 0.330, 0.395])
     axB.hist(taxa, bins=34, color="#BFD9EE", edgecolor="white", lw=0.4, zorder=3)
     axB.axvline(full, color=INK, ls=(0, (4, 3)), lw=1.1, zorder=4)
     axB.set_xlabel("D after removing one taxon")
@@ -803,7 +809,7 @@ def fig8():
     panel(axB, "B", x=-0.20, y=1.04)
 
     # C endpoint LOO
-    axC = fig.add_axes([0.560, 0.070, 0.400, 0.330])
+    axC = fig.add_axes([0.560, 0.080, 0.400, 0.395])
     epi["axis"] = epi.label.map(AX_OF)
     epi["lab"] = epi.label.map(PH_LAB)
     epi = epi.sort_values("D").reset_index(drop=True)
@@ -820,7 +826,7 @@ def fig8():
     style_axes(axC, grid="x"); axC.tick_params(axis="y", length=0, pad=2)
     panel(axC, "C", x=-0.42, y=1.04)
 
-    save(fig, "Figure8", 180, 230)
+    save(fig, "Figure8", 180, 158)
     print("F8", len(rv), taxa.min(), taxa.max(), epi.D.min(), epi.D.max(),
           epi.iloc[0].lab, epi.iloc[-1].lab)
 
