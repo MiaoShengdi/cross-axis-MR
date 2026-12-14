@@ -174,7 +174,7 @@ numbers the manuscript is built on.
 | axis-label permutation P for D | 0.0012 |
 | D after removing four nested pairs | 0.0415 (P = 0.023) |
 | D after representing each of 12 spectra once | −0.0148 (P = 0.708) |
-| spectrum regression: axis / spectrum / R² | 0.0100 (P = 0.662) / 0.4156 (P = 2.3×10⁻¹⁸) / 0.401 |
+| spectrum regression: axis / spectrum / R² | 0.0100 (P = 0.662) / 0.4056 (P = 1.3×10⁻¹⁵) / 0.401 |
 | cross-axis recurrence, cell null | 34 observed vs 33.1 expected (P = 0.45) |
 | within-axis recurrence, cell null | 23 vs 15.7 (P = 0.015) |
 | cross-axis recurrence, both margins fixed | 34 vs 36.6 (P = 0.91) |
@@ -197,11 +197,12 @@ Three things to keep in mind when comparing with the submitted tables.
   build regressed both orders of each pair (306 rows), which left the
   coefficients unchanged but halved the residual degrees of freedom and
   understated the P values.
-- The joint spectrum model uses non-overlapping indicators: `axis_only` (same
-  axis, no shared spectrum) and `spectrum` (shared spectrum, which in this panel
-  always implies the same axis). With overlapping indicators (`same_axis +
-  same_spectrum`) the spectrum coefficient is 0.4056 on the same fitted surface;
-  the manuscript reports the non-overlapping parameterisation (0.4156).
+- The joint model is the standard adjusted specification, `same_axis +
+  same_spectrum`. Because every shared-spectrum pair also shares an axis, the
+  spectrum coefficient (0.4056) is the increment over same-axis pairs that do
+  not share a spectrum. A non-overlapping coding (`axis_only + spectrum`) gives
+  0.4156 for the same fitted surface; that is a total contrast against pairs
+  sharing neither, not the adjusted coefficient, and is not reported.
 - The axis-label permutation redistributes the four axis labels but does not
   hold spectrum membership fixed. It therefore calibrates the naive partition;
   the spectrum term in the regression is what separates axis from spectrum.

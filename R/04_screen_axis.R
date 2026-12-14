@@ -68,9 +68,10 @@ setnames(ax_dt, "ax_a", "axis")
 fwrite(ax_dt, file.path(OUT, "axis_summary.csv"))
 
 ## ---------- spectrum regression -------------------------------------------
-## The joint model uses non-overlapping indicators: `axis_only` counts pairs on
-## the same axis that do not already share a spectrum, so the two coefficients
-## stay interpretable when all six spectrum pairs also sit on the same axis.
+## The joint model is the standard adjusted specification: same_axis plus
+## same_spectrum. Because every same-spectrum pair also shares an axis, the
+## spectrum coefficient is the increment over same-axis pairs that do not share
+## a spectrum.
 pairs[, same_axis_i := as.integer(same_axis)]
 pairs[, same_spectrum := as.integer(same_spectrum)]
 pairs[, axis_only := as.integer(same_axis_i == 1L & same_spectrum == 0L)]
@@ -79,13 +80,13 @@ pairs_u <- pairs[a < b]
 
 fit_ax <- lm(r ~ same_axis_i, data = pairs_u)
 fit_sp <- lm(r ~ same_spectrum, data = pairs_u)
-fit_bo <- lm(r ~ axis_only + same_spectrum, data = pairs_u)
+fit_bo <- lm(r ~ same_axis_i + same_spectrum, data = pairs_u)
 
 spec <- data.table(
   model = c("axis only", "spectrum only", "both"),
-  beta_axis = c(coef(fit_ax)["same_axis_i"], NA, coef(fit_bo)["axis_only"]),
+  beta_axis = c(coef(fit_ax)["same_axis_i"], NA, coef(fit_bo)["same_axis_i"]),
   p_axis    = c(summary(fit_ax)$coef["same_axis_i", 4], NA,
-                summary(fit_bo)$coef["axis_only", 4]),
+                summary(fit_bo)$coef["same_axis_i", 4]),
   beta_spec = c(NA, coef(fit_sp)["same_spectrum"], coef(fit_bo)["same_spectrum"]),
   p_spec    = c(NA, summary(fit_sp)$coef["same_spectrum", 4],
                 summary(fit_bo)$coef["same_spectrum", 4]),
@@ -123,7 +124,7 @@ fwrite(data.table(scenario = c("all 153 phenotype pairs", "seven same-spectrum p
 fwrite(pairs, file.path(OUT, "Table21b_pair_level.csv"))
 
 cat("D =", round(D, 4), " p =", p_perm, " D_dedup =", round(D_dedup, 4), "\n")
-cat("axis beta", round(coef(fit_bo)["axis_only"], 4),
+cat("axis beta", round(coef(fit_bo)["same_axis_i"], 4),
     " spectrum beta", round(coef(fit_bo)["same_spectrum"], 4), "\n")
 
 ## ---------- per-phenotype within- and between-axis correlation (Table S4D) --
@@ -177,13 +178,13 @@ if (nrow(sp_pairs)) {
   loo <- rbindlist(lapply(seq_len(nrow(sp_pairs)), function(i) {
     drop_a <- sp_pairs$a[i]; drop_b <- sp_pairs$b[i]
     sub <- pairs_u[!(a == drop_a & b == drop_b) & !(a == drop_b & b == drop_a)]
-    f <- lm(r ~ axis_only + same_spectrum, data = sub)
+    f <- lm(r ~ same_axis_i + same_spectrum, data = sub)
     data.table(dropped = paste(drop_a, drop_b, sep = " -> "),
                beta_spectrum = coef(f)["same_spectrum"],
                beta_axis = coef(f)["axis_only"],
                r2 = summary(f)$r.squared)
   }))
-  f_all <- lm(r ~ axis_only + same_spectrum,
+  f_all <- lm(r ~ same_axis_i + same_spectrum,
               data = pairs_u[!(paste(a, b) %in% c(paste(sp_pairs$a, sp_pairs$b),
                                                 paste(sp_pairs$b, sp_pairs$a)))])
   loo <- rbind(loo, data.table(dropped = "all six removed",
