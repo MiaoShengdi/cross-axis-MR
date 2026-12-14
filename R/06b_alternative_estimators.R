@@ -1,11 +1,11 @@
 ## 06b_alternative_estimators.R  --  weighted mode and trimmed IVW for the nominal pairs
 ##
 ## Three estimators are reported for every pair: multiplicative random-effects
-## IVW (main), weighted mode and trimmed IVW. MR-PRESSO is deliberately not
-## carried forward: its outlier test needs an adequate instrument count to give a
-## stable estimate, and this dataset has a median of 11 instruments per pair
-## (range 3-21), so the test returned no usable global statistic for most pairs.
-## Trimmed IVW and the weighted mode take over its robustness role.
+## IVW (main), weighted mode and trimmed IVW. MR-PRESSO is not carried forward here:
+## the matrix-wide studentised-residual screen is in R/v12/215_presso_radial_sim.R
+## and the global test on the nominal pairs is in R/v12/567_presso_v12.R. Its outlier
+## test needs an adequate instrument count (range 3-21), so the global statistic was
+## unstable for many pairs. Trimmed IVW and the weighted mode take over its robustness role.
 ##
 ## Input : 02_results/exposure_clean.csv, 01_outcome_filtered/<PHENO>.csv,
 ##         02_results/MR_primary.csv

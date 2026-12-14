@@ -98,7 +98,7 @@ Rscript R/03_run_mr.R                # or one script at a time
 | `R/03_run_mr.R` | all 3,798 pairs: IVW (main), MR-Egger, weighted median, weighted mode |
 | `R/04_screen_axis.R` | Z-score matrix, D statistic, permutation and Mantel nulls, spectrum regression, leave-one-pair-out |
 | `R/04b_sample_overlap.R` | control-sample overlap against pair-level Z correlation |
-| `R/04c_recurrence_null.R` | cross-axis and within-axis recurrence against a permutation null |
+| `R/04c_recurrence_null.R` | cross-axis and within-axis recurrence against a cell-resampling null (10,000 draws without replacement, seed 20240103) |
 | `R/05_coloc.R` | colocalisation, with prior, lead-SNP and window sensitivity |
 | `R/06_robustness_power.R` | F statistics, mdes80, power, SE-inflation audit, headline numbers |
 | `R/06b_alternative_estimators.R` | weighted mode and trimmed IVW for the nominal pairs |
@@ -134,7 +134,7 @@ complete Li–Ji eigenvalue formula and rebuilds Figure 3 from the saved null.
 | `02_results/Table22_spectrum_regression.csv` | axis versus spectrum regression |
 | `02_results/Table18_loo_spectrum.csv` | leave-one-pair-out refits |
 | `02_results/Table17_sample_overlap.csv` | control overlap per phenotype pair |
-| `02_results/Table16_recurrence.csv` | recurrence counts and permutation P |
+| `02_results/Table16_recurrence.csv` | recurrence counts and resampling P |
 | `02_results/Table4_coloc.csv` | 588 gene rows, PP.H0–PP.H4 |
 | `02_results/Table7_coloc_sensitivity.csv` | prior, lead-SNP and window sensitivity |
 | `02_results/Table8_robust_estimators.csv` | weighted mode and trimmed IVW |
@@ -239,3 +239,31 @@ version-specific DOI can also be cited.
 ## License
 
 MIT. See `LICENSE`.
+
+## Calibration devices and analysis priors (manuscript v31)
+
+Every null reported in the manuscript is listed here with the script that
+implements it, its draw count and its seed. Devices that were described in
+earlier drafts but never implemented (column shuffling, curveball) have been
+removed from the text rather than re-implemented, because neither can change
+the multiset of nominal P values in a fixed matrix and therefore neither can
+reproduce the reported expectations.
+
+| Device | Implemented in | Draws | Seed | Output |
+|---|---|---|---|---|
+| Binomial expectation for a marginal count | `R/06_robustness_power.R` (`N x alpha`, `binom.test`) | analytic | none needed | printed to log |
+| Axis-label permutation, D null | `R/v21/axis_null_v21.R`, `R/v22/D_sets_v22.R`, `R/04_screen_axis.R` | 10,000 | 20261209 | `02_results/axis_test.csv`, `null_H2.csv` |
+| Cell resampling, recurrence null | `R/04c_recurrence_null.R` | 10,000 without replacement | 20240103 | `02_results/Table16_recurrence.csv`, `Table16c_within_axis_recurrence.csv` |
+| Outcome-only baseline, 1,500 random SNPs | `R/v12/411_random_snp_null_v12.py` | 5,000 bootstrap, 10,000 axis permutations | 20261210 | `02_results/v12/413_random_snp_D_final.txt` |
+
+Three further settings that the manuscript states explicitly:
+
+- Colocalisation uses `p12 = 1e-4` as the primary prior and `1e-5` as a
+  sensitivity scenario (`R/05_coloc.R`).
+- Confidence intervals for D use 5,000 taxon-level bootstrap replicates that
+  keep the endpoint correlation structure (`R/v22/D_sets_v22.R`).
+- MR-PRESSO and radial screening in the full matrix use per-pair Bonferroni
+  (`0.05 / L`) and a chi-square(1) cutoff at `1 - 0.05 / L` respectively
+  (`R/v12/215_presso_radial_sim.R`); the global MR-PRESSO test (1,000
+  simulations) is run only for the 24 pairs with P < 0.01
+  (`R/v12/567_presso_v12.R`).

@@ -37,7 +37,9 @@ between <- pairs[same_axis == FALSE, mean(r, na.rm = TRUE)]
 D <- within - between
 
 ## ---------- permutation null ----------------------------------------------
-set.seed(20240101)
+## One-sided by design: the alternative is D > 0. Same seed and rule as the
+## archived run (R/v21/axis_null_v21.R, R/v22/D_sets_v22.R).
+set.seed(20261209)
 n_perm <- 10000
 null <- numeric(n_perm)
 axvec <- AXIS_OF[PHENOS]
@@ -48,7 +50,7 @@ for (i in seq_len(n_perm)) {
   n <- mean(pairs$r[!same[upper.tri(same)] & !t(same)[upper.tri(same)] ], na.rm = TRUE)
   null[i] <- m - n
 }
-p_perm <- (sum(abs(null) >= abs(D)) + 1) / (n_perm + 1)
+p_perm <- (sum(null >= D) + 1) / (n_perm + 1)
 
 fwrite(data.table(D_null = null), file.path(OUT, "null_H2.csv"))
 fwrite(data.table(within = within, between = between, D = D, p_perm = p_perm,
@@ -99,13 +101,13 @@ sub <- pairs[!dup_flag]
 D_dedup <- mean(sub[same_axis == 1, r], na.rm = TRUE) -
            mean(sub[same_axis == 0, r], na.rm = TRUE)
 
-set.seed(20240104)
+set.seed(20261209)
 null_dedup <- vapply(seq_len(10000), function(i) {
   perm <- sample(AXIS_OF[PHENOS])
   same <- perm[match(sub$a, PHENOS)] == perm[match(sub$b, PHENOS)]
   mean(sub$r[same], na.rm = TRUE) - mean(sub$r[!same], na.rm = TRUE)
 }, numeric(1))
-p_dedup <- (sum(abs(null_dedup) >= abs(D_dedup)) + 1) / 10001
+p_dedup <- (sum(null_dedup >= D_dedup) + 1) / 10001
 
 fwrite(data.table(scenario = c("all 153 phenotype pairs", "six spectrum pairs removed"),
                   n_pairs = c(nrow(pairs), nrow(sub)),

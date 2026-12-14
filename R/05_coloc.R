@@ -24,7 +24,7 @@ nom <- if (file.exists(nom_f)) {
 }
 nom <- nom[1:min(.N, 25)]
 
-run_coloc <- function(eqtl, gwas, p12 = 1e-5, drop_top = FALSE, window_kb = 500) {
+run_coloc <- function(eqtl, gwas, p12 = 1e-4, drop_top = FALSE, window_kb = 500) {
   eqtl <- copy(eqtl); gwas <- copy(gwas)
 
   if (drop_top) {
@@ -84,7 +84,7 @@ for (i in seq_len(nrow(nom))) {
                    c("beta.eqtl","se.eqtl","pval.eqtl","maf.eqtl","n.eqtl"))
     g <- sub("_.*$", "", basename(f))
 
-    base <- run_coloc(eqtl, gwas, p12 = 1e-5)
+    base <- run_coloc(eqtl, gwas, p12 = 1e-4)   ## analysis prior
     if (is.null(base)) next
     res[[length(res) + 1]] <- cbind(
       data.table(gene = g, exposure = p$exposure, pheno = p$pheno,
@@ -98,7 +98,7 @@ for (i in seq_len(nrow(nom))) {
         scenario = paste0("p12=", pv), PP.H4 = r$PP.H4, nsnps = r$nsnps)
     }
     for (sc in c("drop_top_snp", "window_250kb")) {
-      r <- run_coloc(eqtl, gwas, p12 = 1e-5,
+      r <- run_coloc(eqtl, gwas, p12 = 1e-4,
                      drop_top = sc == "drop_top_snp",
                      window_kb = if (sc == "window_250kb") 250 else 500)
       if (!is.null(r)) sens[[length(sens) + 1]] <- data.table(
