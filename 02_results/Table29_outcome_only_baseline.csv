@@ -1,0 +1,2 @@
+n_shared,n_after_mhc,n_thinned,n_sampled,D,boot_lo,boot_hi,P_perm,n_perm,seed_sample,seed_perm,seed_boot
+2126,2122,1858,1500,0.104366926684087,0.0922347950614086,0.116898675193046,9.99900009999e-05,10000,20261210,20261209,20261210
