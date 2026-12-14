@@ -68,10 +68,10 @@ and the uncertainty of the exposure effect.
 
 ## Colocalisation
 
-`R/12_coloc_eqtlcat.R` is the archived script that generated Table 4. It
+`R/12_coloc_eqtlcat.R` is the archived script that generated Table S11. It
 needs GTEx v8 eQTL files in `EQTL_DIR` and FinnGen region files in
 `04_regions/`, which are not redistributed. `R/05_coloc.R` is a reduced
-reimplementation for the nominal pairs and does not reproduce Table 4 line by
+reimplementation for the nominal pairs and does not reproduce Table S11 line by
 line; see `data/README.md`.
 
 `R/12b_BF43.R` converts the archived posteriors to a prior-free BF43:

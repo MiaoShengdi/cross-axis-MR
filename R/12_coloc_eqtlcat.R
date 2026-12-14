@@ -5,10 +5,10 @@
 ## 暴露侧：04_regions/<pheno>.csv（FinnGen R12 位点 ±1 Mb 全统计量）
 ## 说明：coloc.abf 不需要 LD 矩阵；两组数据独立样本，p12 取 1e-4（候选位点先验）
 ##
-## 归档说明：这是生成 Table 4（coloc_results.csv）的原始脚本，保留作溯源。
+## 归档说明：这是生成 Table S11（coloc_results.csv）的原始脚本，保留作溯源。
 ## 它需要 GTEx v8 eQTL 全 cis 文件（EQTL_DIR）与 FinnGen 位点文件（04_regions/），
 ## 这些原始文件体积过大，不随仓库分发，获取方式见 data/README.md。
-## 05_coloc.R 是简化复现脚本，只针对 nominal pairs，不保证逐行复现 Table 4。
+## 05_coloc.R 是简化复现脚本，只针对 nominal pairs，不保证逐行复现 Table S11。
 ###############################################################################
 suppressMessages({library(data.table); library(coloc)})
 
