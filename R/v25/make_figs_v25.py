@@ -477,7 +477,7 @@ def fig5():
     im = axA.imshow(M, cmap="Blues", vmin=0, vmax=0.36, aspect="equal")
     for i in range(4):
         for j in range(4):
-            axA.text(j, i, f"{M[i,j]:.2f}", ha="center", va="center", fontsize=7.8,
+            axA.text(j, i, (f"{M[i,j]:.3f}" if M[i, j] < 0.01 else f"{M[i,j]:.2f}"), ha="center", va="center", fontsize=7.8,
                      color="white" if M[i, j] > 0.22 else "#2c3e50")
     axA.set_xticks(range(4)); axA.set_yticks(range(4))
     axA.set_xticklabels([AXLAB[a] for a in AXORDER], fontsize=7.0)
