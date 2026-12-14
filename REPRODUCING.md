@@ -11,9 +11,9 @@ Rscript R/01_prepare_exposure.R
 
 Reads `data/raw/MBG.allHits.p1e4.txt` and writes
 `02_results/exposure_clean.csv`. Expected: **14,575** records before pruning,
-**2,804** variant–taxon records, **2,195** unique variants, **211** taxa.
-The script reproduces the archived `00_exposure/exposure_clean.csv` row for
-row.
+**2,804** variant–taxon records, **2,204** distinct positions (2,194 unique
+rsIDs plus 10 position-only records), **211** taxa. The script reproduces the
+archived `00_exposure/exposure_clean.csv` row for row.
 
 ## Primary matrix
 

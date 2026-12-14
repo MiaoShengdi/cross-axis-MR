@@ -10,8 +10,8 @@
 ## lies on the same chromosome within 10 Mb. Records with a missing rsID are
 ## dropped; the archived set's ten "." placeholders are retained because they
 ## are part of the file that generated the matrix. This reproduces the archived
-## analytic file exactly: 2,804 variant-taxon records, 2,195 unique variants,
-## 211 taxa. The archived file contains no within-taxon pair closer than 10 Mb,
+## analytic file exactly: 2,804 variant-taxon records, 2,204 distinct positions
+## (2,194 unique rsIDs plus ten position-only records), 211 taxa. The archived file contains no within-taxon pair closer than 10 Mb,
 ## which is the signature of distance pruning rather than r² clumping.
 ##
 ## Physical pruning is cruder than r² clumping: it can retain variants in weak
