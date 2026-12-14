@@ -309,7 +309,7 @@ def fig3():
     axA = fig.add_axes([0.085, 0.397, 0.330, 0.505])
     cmap = cmap_from(["#2E5E8C", "#7FB2D1", "#FFFFFF", "#F7B7A8", "#C0392B"])
     data = np.ma.array(Rm, mask=np.eye(len(order), dtype=bool))
-    im = axA.imshow(data, cmap=cmap, vmin=-0.35, vmax=0.75, interpolation="nearest", aspect="equal")
+    im = axA.imshow(data, cmap=cmap, vmin=-0.20, vmax=0.77, interpolation="nearest", aspect="equal")
     for b in [4.5, 10.5, 13.5]:
         axA.axhline(b, color="white", lw=3.0)
         axA.axvline(b, color="white", lw=3.0)
@@ -750,6 +750,9 @@ def fig7():
 def fig8():
     rv = pd.read_csv(os.path.join(RES, "reverse_MR_results_v15.csv"))
     rv = rv[rv.beta.notna()].copy()
+    # five pair labels repeat another label's instrument set; plotting them would
+    # stack identical points, so the forest shows only the 19 distinct estimates
+    rv = rv.drop_duplicates(subset=["pheno", "beta", "se", "p"]).reset_index(drop=True)
     rv["lci"] = rv.beta - 1.96 * rv.se; rv["uci"] = rv.beta + 1.96 * rv.se
     rv["axis"] = rv.pheno.map(AX_OF).replace({"Metabolic-liver": "Metab"})
     rv["lab"] = [f"{PH_LAB.get(p, p)} \u2192 {tax_short(e)}" for p, e in zip(rv.pheno, rv.exposure)]
@@ -764,12 +767,12 @@ def fig8():
     fig = plt.figure(figsize=(180 / 25.4, 158 / 25.4))
 
     # A reverse forest: label strip + forest, outer width matches the B+C row below
-    axLab = fig.add_axes([0.020, 0.555, 0.205, 0.330])
+    axLab = fig.add_axes([0.020, 0.590, 0.205, 0.300])
     axLab.set_xlim(0, 1); axLab.set_ylim(-0.7, len(rv) - 0.3)
     for s in axLab.spines.values():
         s.set_visible(False)
     axLab.set_xticks([]); axLab.set_yticks([])
-    axA = fig.add_axes([0.240, 0.555, 0.720, 0.330])
+    axA = fig.add_axes([0.240, 0.590, 0.720, 0.300])
     for i, r in rv.iterrows():
         c = AXC[r.axis]
         is_wald = str(r.method).lower().startswith("wald")
