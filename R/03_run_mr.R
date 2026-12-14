@@ -1,7 +1,16 @@
 ## 03_run_mr.R  --  the full 211 x 18 design
 ## Input : 02_results/exposure_clean.csv ; 01_outcome_filtered/*.csv
-## Output: 02_results/MR_long.csv   (one row per pair per method)
-##         02_results/MR_primary.csv (inverse-variance weighted, random effects)
+## Output: 02_results/MR_long.csv    (one row per pair per method)
+##         02_results/MR_primary.csv (IVW with Cochran-Q-inflated SE)
+##         02_results/MR_primary_rucker.csv (Rücker-Q sensitivity)
+##
+## The estimator is multiplicative random-effects IVW. TwoSampleMR::mr()
+## splits the harmonised table by id.exposure and id.outcome, so each row is
+## one taxon-endpoint pair, not a pooled estimate across taxa. The standard
+## error is inflated by sqrt(max(1, Q_ivw / df)); the uncorrected SE is kept
+## in se_fixed. This is the script that generated the archived MR_primary.csv;
+## 402_mr_scan_v12.R in 200_revision_round6 is the same analysis with the
+## original absolute paths and is retained for provenance.
 
 source("R/00_config.R")
 suppressMessages({
@@ -10,95 +19,136 @@ suppressMessages({
 })
 
 ex <- fread(file.path(OUT, "exposure_clean.csv"))
+ex[, `:=`(chr.exposure = NULL, pos.exposure = NULL, rank = NULL)]
+ex[, `:=`(mr_keep.exposure = TRUE, pval_origin.exposure = "reported")]
+exposure_dat <- as.data.frame(ex)
 
-## TwoSampleMR wants the .exposure suffix and a chr/pos column in build 37;
-## coordinates are only carried for reporting and are not used for matching.
-ex[, `:=`(mr_keep.exposure = TRUE,
-          pval_origin.exposure = "reported")]
+methods <- c("mr_ivw", "mr_ivw_mre", "mr_weighted_median", "mr_egger_regression")
 
-out_list <- list()
-res_list <- list()
-
-for (ph in PHENOS) {
-  f <- file.path(DIR, "01_outcome_filtered", paste0(ph, ".csv"))
-  if (!file.exists(f)) { message("skip ", ph); next }
-
-  o <- fread(f)
-  setnames(o, c("SNP","beta","se","pval","effect_allele","other_allele"),
-              c("SNP","beta.outcome","se.outcome","pval.outcome",
-                "effect_allele.outcome","other_allele.outcome"))
-  o[, `:=`(id.outcome = ph, outcome = ph, mr_keep.outcome = TRUE)]
-
-  dat <- try(harmonise_data(ex, o, action = 2), silent = TRUE)
-  if (inherits(dat, "try-error")) { message("harmonise failed: ", ph); next }
-  dat <- dat[dat$mr_keep, ]
-  if (nrow(dat) == 0) next
-
-  ## --- main estimate: multiplicative random effects IVW -------------------
-  ## Implemented directly so that the Q > df behaviour is explicit.
-  one <- function(d) {
-    b  <- d$beta.exposure; se <- d$se.exposure
-    bo <- d$beta.outcome;  so <- d$se.outcome
-    w  <- 1 / so^2
-    bx <- sum(w * b * bo) / sum(w * b^2)
-    sx <- sqrt(1 / sum(w * b^2))
-    q  <- sum(w * (bo - bx * b)^2)
-    df <- nrow(d) - 1
-    phi <- if (df > 0 && q > df) q / df else 1
-    list(b = bx, se = sx * sqrt(phi), se_fixed = sx,
-         Q = q, Q_df = df,
-         pval = 2 * pnorm(-abs(bx / (sx * sqrt(phi)))),
-         nsnp = nrow(d), phi = phi)
-  }
-  m <- one(dat)
-
-  ## --- secondary estimators ------------------------------------------------
-  sec <- try({
-    r <- mr(dat, method_list = c("mr_egger_regression", "mr_weighted_median",
-                                 "mr_weighted_mode"))
-    as.data.table(r)
-  }, silent = TRUE)
-
-  egger <- if (!inherits(sec, "try-error")) {
-    e <- sec[method == "MR Egger"]
-    if (nrow(e)) e[1, .(egger_int = b_i, egger_int_p = pval_i)] else
-      data.table(egger_int = NA_real_, egger_int_p = NA_real_)
-  } else data.table(egger_int = NA_real_, egger_int_p = NA_real_)
-
-  ## forward and reverse Steiger
-  st <- try(steiger_filtering(dat), silent = TRUE)
-  st_ok <- if (!inherits(st, "try-error") && "steiger_dir" %in% names(st))
-    all(st$steiger_dir, na.rm = TRUE) else NA
-
-  res_list[[ph]] <- cbind(
-    data.table(id.exposure = unique(dat$id.exposure)[1],
-               id.outcome = ph, outcome = ph,
-               exposure = unique(dat$exposure)[1],
-               pheno = ph, axis = AXIS_OF[[ph]],
-               nsnp = m$nsnp, b = m$b, se = m$se, pval = m$pval,
-               Q = m$Q, Q_df = m$Q_df,
-               Q_pval = if (m$Q_df > 0) pchisq(m$Q, m$Q_df, lower.tail = FALSE) else NA,
-               se_inflation = m$phi,
-               steiger_ok = st_ok),
-    egger)
-
-  if (!inherits(sec, "try-error")) {
-    sec[, `:=`(id.outcome = ph, pheno = ph, axis = AXIS_OF[[ph]])]
-    out_list[[ph]] <- sec[, .(id.exposure, id.outcome, outcome, exposure, pheno, axis,
-                              method = b, nsnp, b = estimate, se, pval)]
-  }
-  cat(ph, m$nsnp, round(m$b, 3), signif(m$pval, 3), "\n")
+hush <- function(code) {
+  con <- file(nullfile(), open = "wt")
+  sink(con); sink(con, type = "message")
+  on.exit({ sink(type = "message"); sink(); close(con) }, add = TRUE)
+  force(code)
 }
 
-prim <- rbindlist(res_list, fill = TRUE)
-prim[, `:=`(OR = exp(b),
-            OR_lci = exp(b - 1.96 * se),
-            OR_uci = exp(b + 1.96 * se))]
+pick_het <- function(het, method_label, value_cols) {
+  if (is.null(het) || nrow(het) == 0) return(NULL)
+  h <- as.data.table(het)[method == method_label]
+  if (nrow(h) == 0) return(NULL)
+  h <- unique(h, by = "id.exposure")
+  h[, ..value_cols]
+}
+
+run_one <- function(ph) {
+  f <- file.path(DIR, "01_outcome_filtered", paste0(ph, ".csv"))
+  if (!file.exists(f)) return(NULL)
+  od <- fread(f)
+  if (nrow(od) == 0) return(NULL)
+
+  out_dat <- format_data(as.data.frame(od), type = "outcome",
+                         snp_col = "SNP", beta_col = "beta", se_col = "se",
+                         effect_allele_col = "effect_allele",
+                         other_allele_col = "other_allele",
+                         eaf_col = "eaf", pval_col = "pval")
+
+  dat <- hush(harmonise_data(exposure_dat, out_dat, action = 2))
+  n_ambig <- sum(!dat$mr_keep)
+  dat <- dat[dat$mr_keep, ]
+  if (nrow(dat) == 0) return(NULL)
+
+  res <- as.data.frame(hush(mr(dat, method_list = methods)))
+  if (nrow(res) == 0) return(NULL)
+
+  het <- tryCatch(as.data.frame(hush(mr_heterogeneity(dat))), error = function(e) NULL)
+  ple <- tryCatch(as.data.frame(hush(mr_pleiotropy_test(dat))), error = function(e) NULL)
+
+  ## Join Q by id.exposure, never by the display name: 211 identifiers
+  ## collapse to 197 names and 15 names are shared by several taxa.
+  q_ivw <- pick_het(het, "Inverse variance weighted",
+                    c("id.exposure", "Q", "Q_df", "Q_pval"))
+  if (!is.null(q_ivw)) setnames(q_ivw, c("Q", "Q_df", "Q_pval"),
+                                c("Q_ivw", "Q_df_ivw", "Q_p_ivw"))
+  q_egg <- pick_het(het, "MR Egger",
+                    c("id.exposure", "Q", "Q_df", "Q_pval"))
+  if (!is.null(q_egg)) setnames(q_egg, c("Q", "Q_df", "Q_pval"),
+                                c("Q_rucker", "Q_df_rucker", "Q_p_rucker"))
+
+  res <- as.data.table(res)
+  res[, pheno := ph]
+  res[, n_ambig := n_ambig]
+  if (!is.null(q_ivw)) res <- merge(res, q_ivw, by = "id.exposure", all.x = TRUE, sort = FALSE)
+  if (!is.null(q_egg)) res <- merge(res, q_egg, by = "id.exposure", all.x = TRUE, sort = FALSE)
+  if (!is.null(ple)) {
+    p <- as.data.table(ple)[, .(id.exposure, egger_int = egger_intercept, egger_int_p = pval)]
+    p <- unique(p, by = "id.exposure")
+    res <- merge(res, p, by = "id.exposure", all.x = TRUE, sort = FALSE)
+  }
+
+  res[, c("id.exposure","id.outcome","outcome","exposure","method","nsnp",
+          "b","se","pval","pheno","n_ambig",
+          "Q_ivw","Q_df_ivw","Q_p_ivw","Q_rucker","Q_df_rucker","Q_p_rucker",
+          "egger_int","egger_int_p")]
+}
+
+res_list <- lapply(PHENOS, function(p) {
+  r <- tryCatch(run_one(p), error = function(e) {
+    message("ERROR ", p, ": ", conditionMessage(e)); NULL
+  })
+  message("done: ", p)
+  r
+})
+
+long <- rbindlist(res_list, fill = TRUE)
+if (nrow(long) == 0) stop("no results")
+fwrite(long, file.path(OUT, "MR_long.csv"))
+
+## ---- primary estimate: IVW with Cochran-Q-inflated SE --------------------
+fe <- long[method == "Inverse variance weighted"]
+fe[, phi_ivw := pmax(1, Q_ivw / Q_df_ivw)]
+fe[is.na(phi_ivw) | is.nan(phi_ivw), phi_ivw := 1]
+fe[, se_mre := se * sqrt(phi_ivw)]
+fe[, p_mre := 2 * pnorm(-abs(b / se_mre))]
+
+fe[, phi_rucker := pmax(1, Q_rucker / Q_df_rucker)]
+fe[is.na(phi_rucker) | is.nan(phi_rucker), phi_rucker := 1]
+
+prim <- fe[, .(id.exposure, id.outcome, outcome, exposure, pheno, nsnp,
+               b, se = se_mre, pval = p_mre,
+               Q_ivw, Q_df_ivw, Q_p_ivw, Q_rucker, Q_df_rucker, Q_p_rucker,
+               phi_ivw, phi_rucker, se_fixed = se, egger_int, egger_int_p, n_ambig)]
+prim[, primary_method := "IVW, Cochran-Q-inflated SE (df = L-1)"]
+
+## Single-instrument pairs are Wald ratios and have no Q; add them explicitly.
+wald <- long[method == "Wald ratio"]
+wald_add <- wald[!(paste(wald$id.exposure, wald$pheno) %in% paste(prim$id.exposure, prim$pheno))]
+if (nrow(wald_add) > 0) {
+  wald_add <- wald_add[, .(id.exposure, id.outcome, outcome, exposure, pheno, nsnp,
+                           b, se, pval, Q_ivw = NA_real_, Q_df_ivw = NA_real_, Q_p_ivw = NA_real_,
+                           Q_rucker = NA_real_, Q_df_rucker = NA_real_, Q_p_rucker = NA_real_,
+                           phi_ivw = 1, se_fixed = se, egger_int = NA_real_, egger_int_p = NA_real_,
+                           n_ambig, primary_method = "Wald ratio")]
+  prim <- rbind(prim, wald_add, fill = TRUE)
+}
+
 prim[, p_fdr_global := p.adjust(pval, method = "BH")]
 prim[, p_fdr_within := p.adjust(pval, method = "BH"), by = pheno]
+prim[, `:=`(OR = exp(b), OR_lci = exp(b - 1.96 * se), OR_uci = exp(b + 1.96 * se))]
+setorder(prim, pval)
 
-long <- rbindlist(out_list, fill = TRUE)
-fwrite(long, file.path(OUT, "MR_long.csv"))
+## ---- Rücker-Q sensitivity ------------------------------------------------
+prim_r <- copy(prim)
+prim_r[, `:=`(se = se_fixed * sqrt(phi_rucker),
+              pval = 2 * pnorm(-abs(b / (se_fixed * sqrt(phi_rucker)))))]
+prim_r[, p_fdr_global := p.adjust(pval, method = "BH")]
+prim_r[, p_fdr_within := p.adjust(pval, method = "BH"), by = pheno]
+prim_r[, `:=`(OR = exp(b), OR_lci = exp(b - 1.96 * se), OR_uci = exp(b + 1.96 * se))]
+prim_r[, primary_method := "IVW, Rücker-Q-inflated SE (df = L-2)"]
+setorder(prim_r, pval)
+fwrite(prim_r, file.path(OUT, "MR_primary_rucker.csv"))
+
+## phi_rucker is a sensitivity column, not part of the primary table.
+prim[, phi_rucker := NULL]
 fwrite(prim, file.path(OUT, "MR_primary.csv"))
 
 cat("pairs:", nrow(prim),

@@ -1,0 +1,88 @@
+## 04i_D_sets.R  --  D for the endpoint sets shown in Figure 6A
+## One implementation, one seed (20261209). The full matrix and the ten
+## variants are analysed with the same bootstrap and the same axis-label
+## permutation, so differences between rows are differences between endpoint
+## sets, not differences between algorithms.
+##
+## Input : 02_results/matrix_Z.csv
+## Output: 02_results/Table21c_D_sets.csv
+
+source("R/00_config.R")
+
+z <- read.csv(file.path(OUT, "matrix_Z.csv"), check.names = FALSE)
+rownames(z) <- z$id.exposure
+z$id.exposure <- NULL
+z <- as.matrix(z)[, PHENOS, drop = FALSE]
+ax_all <- AXIS_OF[PHENOS]
+
+analyse <- function(cols, label, drop_pairs = NULL, n_boot = 5000, n_perm = 10000) {
+  m <- z[, cols, drop = FALSE]
+  cm <- cor(m, method = "spearman")
+  iu <- upper.tri(cm)
+  ax <- ax_all[cols]
+  same <- outer(ax, ax, "==")[iu]
+  r <- cm[iu]
+  keep <- rep(TRUE, length(r))
+  if (!is.null(drop_pairs)) {
+    pr <- which(iu, arr.ind = TRUE)
+    a <- cols[pr[, 1]]; b <- cols[pr[, 2]]
+    for (k in seq_len(nrow(drop_pairs))) {
+      keep <- keep & !((a == drop_pairs[k, 1] & b == drop_pairs[k, 2]) |
+                       (a == drop_pairs[k, 2] & b == drop_pairs[k, 1]))
+    }
+  }
+  obs <- mean(r[keep & same]) - mean(r[keep & !same])
+
+  set.seed(20261209)
+  boots <- numeric(n_boot)
+  for (b in seq_len(n_boot)) {
+    rows <- sample(nrow(m), nrow(m), replace = TRUE)
+    cb <- cor(m[rows, , drop = FALSE], method = "spearman")
+    rb <- cb[iu]
+    boots[b] <- mean(rb[keep & same]) - mean(rb[keep & !same])
+  }
+  lo <- unname(quantile(boots, 0.025)); hi <- unname(quantile(boots, 0.975))
+
+  set.seed(20261209)
+  null <- numeric(n_perm)
+  for (b in seq_len(n_perm)) {
+    av <- sample(ax)
+    s <- outer(av, av, "==")[iu]
+    null[b] <- mean(r[keep & s]) - mean(r[keep & !s])
+  }
+  p <- (1 + sum(null >= obs)) / (n_perm + 1)
+
+  cat(sprintf("%-34s n=%2d pairs=%3d D=%+.4f CI %+.4f/%+.4f P=%.4f\n",
+              label, length(cols), sum(keep), obs, lo, hi, p))
+  data.frame(set = label, n_endpoints = length(cols), n_pairs = sum(keep),
+             D = round(obs, 4), boot_lo = round(lo, 4), boot_hi = round(hi, 4),
+             P_perm = round(p, 4), n_exceed = sum(null >= obs),
+             stringsAsFactors = FALSE)
+}
+
+nested <- matrix(c("K11_IBD_STRICT", "K11_UC_STRICT2",
+                   "K11_IBD_STRICT", "K11_CD_STRICT2",
+                   "K11_UC_STRICT2", "K11_CD_STRICT2",
+                   "L12_PSORIASIS",  "L12_PSORI_VULG"), ncol = 2, byrow = TRUE)
+
+rows <- list()
+rows[[1]] <- analyse(PHENOS, "all 18")
+rows[[2]] <- analyse(PHENOS, "remove 4 nested pairs", drop_pairs = nested)
+rows[[3]] <- analyse(setdiff(PHENOS, c("K11_IBD_STRICT", "L12_PSORI_VULG")),
+                     "16 remove IBD + psoriasis vulgaris")
+ref12 <- setdiff(PHENOS, c("K11_UC_STRICT2", "K11_CD_STRICT2", "L12_PSORI_VULG",
+                           "KRA_PSY_ANXIETY_EXMORE", "NAFLD", "E4_OBESITY"))
+rows[[4]] <- analyse(ref12, "12-spectrum reference combination")
+for (a in names(AXES)) {
+  rows[[length(rows) + 1]] <- analyse(setdiff(PHENOS, PHENOS[ax_all == a]),
+                                      paste("exclude", a, "axis"))
+}
+rows[[length(rows) + 1]] <- analyse(setdiff(PHENOS, c("F5_DEPRESSIO", "KRA_PSY_ANXIETY_EXMORE")),
+                                    "exclude depression + anxiety")
+rows[[length(rows) + 1]] <- analyse(setdiff(PHENOS, c("NAFLD", "CIRRHOSIS_BROAD")),
+                                    "exclude NAFLD + cirrhosis")
+rows[[length(rows) + 1]] <- analyse(setdiff(PHENOS, c("F5_DEPRESSIO", "KRA_PSY_ANXIETY_EXMORE",
+                                                     "NAFLD", "CIRRHOSIS_BROAD")),
+                                    "exclude both families")
+res <- do.call(rbind, rows)
+data.table::fwrite(res, file.path(OUT, "Table21c_D_sets.csv"))

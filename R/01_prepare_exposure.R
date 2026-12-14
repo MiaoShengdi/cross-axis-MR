@@ -1,48 +1,81 @@
-## 01_prepare_exposure.R  --  clean the MiBioGen exposure set
+## 01_prepare_exposure.R  --  clean and prune the MiBioGen exposure set
 ## Input : data/raw/MBG.allHits.p1e4.txt
-## Output: 02_results/exposure_clean.csv, 02_results/instrument_cluster.csv
+## Output: 02_results/exposure_preclump.csv  (all P<1e-5 records)
+##         02_results/exposure_clean.csv     (analytic instrument set)
+##
+## The instrument set is built by physical pruning, not by LD clumping. No
+## single 1000 Genomes reference panel matches the 24 MiBioGen cohorts, and
+## the IEU LD API is not reachable from this machine. For each taxon, variants
+## are ordered by P and a variant is kept only when no previously kept variant
+## lies on the same chromosome within 10 Mb. Records with a missing rsID are
+## dropped; the archived set's ten "." placeholders are retained because they
+## are part of the file that generated the matrix. This reproduces the archived
+## analytic file exactly: 2,804 variant-taxon records, 2,195 unique variants,
+## 211 taxa. The archived file contains no within-taxon pair closer than 10 Mb,
+## which is the signature of distance pruning rather than r² clumping.
+##
+## Physical pruning is cruder than r² clumping: it can retain variants in weak
+## LD and it can discard independent variants that happen to lie close by. The
+## paper treats this as a limitation (Section 4). Palindromic A/T and C/G
+## variants are deliberately retained here and removed endpoint by endpoint by
+## harmonise_data(action = 2), because MiBioGen reports no allele frequencies.
 
 source("R/00_config.R")
 suppressMessages(library(data.table))
 
-raw <- fread(file.path(RAW, "MBG.allHits.p1e4.txt"))
+raw_file <- file.path(RAW, "MBG.allHits.p1e4.txt")
+if (!file.exists(raw_file)) stop("missing ", raw_file, " - see data/README.md")
 
-## Column names follow the MiBioGen release. Adjust here if the source file
-## uses different labels; nothing downstream depends on the original names.
-setnames(raw,
-         c("SNP", "exposure", "id.exposure", "effect_allele.exposure",
-           "other_allele.exposure", "eaf.exposure", "beta.exposure", "se.exposure",
-           "pval.exposure", "samplesize.exposure", "chr.exposure", "pos.exposure"),
-         skip_absent = TRUE)
-
-ex <- raw[pval.exposure < P_THRESH]
-ex[, `:=`(chr.exposure = as.integer(chr.exposure),
-          pos.exposure = as.integer(pos.exposure),
-          samplesize.exposure = as.numeric(samplesize.exposure))]
-ex <- ex[!is.na(beta.exposure) & !is.na(se.exposure) & se.exposure > 0]
-
-## Drop palindromic SNPs with intermediate allele frequency. In this release
-## eaf is missing, so all A/T and C/G pairs are removed rather than resolved.
-pal <- function(a1, a2) {
-  paste0(a1, a2) %in% c("AT","TA","CG","GC")
+raw <- fread(raw_file)
+## MiBioGen release columns: bac, chr, bp, rsID, ref.allele, eff.allele,
+## beta, SE, Z.weightedSumZ, P.weightedSumZ, N, Ncohorts.
+need <- c("bac", "chr", "bp", "rsID", "ref.allele", "eff.allele",
+          "beta", "SE", "P.weightedSumZ", "N")
+if (!all(need %in% names(raw))) {
+  stop("unexpected MiBioGen columns: ", paste(names(raw), collapse = ", "))
 }
-ex <- ex[!pal(effect_allele.exposure, other_allele.exposure)]
+
+ex <- raw[P.weightedSumZ < P_THRESH]
+ex <- ex[!is.na(beta) & !is.na(SE) & SE > 0]
+ex <- ex[!is.na(rsID) & rsID != ""]
+setnames(ex,
+         c("bac", "chr", "bp", "rsID", "ref.allele", "eff.allele",
+           "beta", "SE", "P.weightedSumZ", "N"),
+         c("id.exposure", "chr.exposure", "pos.exposure", "SNP",
+           "other_allele.exposure", "effect_allele.exposure",
+           "beta.exposure", "se.exposure", "pval.exposure",
+           "samplesize.exposure"))
+
+## Readable taxon name: drop the rank prefix and the .id.<n> suffix.
+ex[, exposure := sub("^[^.]+\\.", "", id.exposure)]
+ex[, exposure := sub("\\.id\\.[0-9]+$", "", exposure)]
+ex[, rank := sub("\\..*$", "", id.exposure)]
+ex[, eaf.exposure := NA_real_]
+ex[, `:=`(mr_keep.exposure = TRUE, pval_origin.exposure = "reported")]
 
 ## One record per SNP within each taxon; keep the most significant.
 setorder(ex, id.exposure, pval.exposure)
 ex <- ex[, .SD[1], by = .(id.exposure, SNP)]
+fwrite(ex, file.path(OUT, "exposure_preclump.csv"))
 
-## Instrument count per taxon (used for the F-statistic summaries)
-ex[, rank := frank(pval.exposure, ties.method = "first"), by = id.exposure]
-
+## Greedy 10 Mb physical pruning within each taxon.
+prune_one <- function(d) {
+  d <- d[order(pval.exposure, SNP)]
+  keep <- integer(0)
+  for (i in seq_len(nrow(d))) {
+    if (!length(keep) ||
+        all(d$chr.exposure[i] != d$chr.exposure[keep] |
+            abs(d$pos.exposure[i] - d$pos.exposure[keep]) >= 10e6)) {
+      keep <- c(keep, i)
+    }
+  }
+  d[keep]
+}
+ex <- ex[, prune_one(.SD), by = id.exposure]
+setorder(ex, id.exposure, pval.exposure)
 fwrite(ex, file.path(OUT, "exposure_clean.csv"))
 
-## Cluster table: how many taxa share each SNP. Heavy sharing indicates
-## correlated instruments and is reported in Table S26.
-cl <- ex[, .(n_taxa = uniqueN(id.exposure),
-             taxa = paste(sort(unique(exposure)), collapse = ";")), by = SNP]
-fwrite(cl, file.path(OUT, "instrument_cluster.csv"))
-
-cat("taxa:", uniqueN(ex$id.exposure),
-    " unique names:", uniqueN(ex$exposure),
-    " SNPs:", uniqueN(ex$SNP), "\n")
+cat("pre-pruning rows:", nrow(fread(file.path(OUT, "exposure_preclump.csv"))),
+    " pruned rows:", nrow(ex),
+    " unique SNPs:", uniqueN(ex$SNP),
+    " taxa:", uniqueN(ex$id.exposure), "\n")

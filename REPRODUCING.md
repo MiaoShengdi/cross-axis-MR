@@ -1,0 +1,61 @@
+# Reproducing the v33 numbers
+
+Run every command from the repository root (`gh_clone/`). R 4.4.2 and the
+packages in `R/99_session_info.R` are required.
+
+## Instrument set
+
+```
+Rscript R/01_prepare_exposure.R
+```
+
+Reads `data/raw/MBG.allHits.p1e4.txt` and writes
+`02_results/exposure_clean.csv`. Expected: **14,575** records before pruning,
+**2,804** variant–taxon records, **2,195** unique variants, **211** taxa.
+The script reproduces the archived `00_exposure/exposure_clean.csv` row for
+row.
+
+## Primary matrix
+
+```
+Rscript R/03_run_mr.R
+```
+
+Writes `02_results/MR_long.csv`, `MR_primary.csv` and
+`MR_primary_rucker.csv`. Expected: **3,798** pairs; **172 / 24 / 3** at
+P < 0.05 / 0.01 / 0.001; **0** at FDR < 0.05; Q > df in **2,208** pairs.
+Against the archived `MR_primary.csv`, the maximum absolute differences are
+below 1e-12 for beta, SE and P.
+
+## Axis statistic and its nulls
+
+```
+Rscript R/04_screen_axis.R      # D = 0.0935, P = 0.0012
+Rscript R/04f_spectrum_combinations.R   # 48 combinations
+Rscript R/04g_spectrum13_combinations.R # 24 combinations
+Rscript R/04h_D_bootstrap.R     # CI 0.0577-0.1307
+Rscript R/04i_D_sets.R          # 11 endpoint sets, incl. 0.0415 and 0.0509
+```
+
+Expected: 12-spectrum range **−0.0148 to +0.0113**, median **−0.0014**,
+28/48 negative; 13-spectrum range **0.0071 to 0.0328**, median **0.0208**,
+24/24 positive; nested-pair removal **0.0415** (P = 0.023); 16-endpoint set
+**0.0509** (P = 0.017).
+
+## Outcome-only baseline
+
+```
+Rscript R/06e_outcome_only_baseline.R
+```
+
+Expected: 2,126 shared variants; 2,122 after MHC exclusion; 1,858 after
+100 kb thinning; 1,500 sampled; **D = 0.1044** (95% CI 0.0922–0.1169;
+P = 0.0001 with 10,000 permutations).
+
+## Colocalisation
+
+`R/12_coloc_eqtlcat.R` is the archived script that generated Table 4. It
+needs GTEx v8 eQTL files in `EQTL_DIR` and FinnGen region files in
+`04_regions/`, which are not redistributed. `R/05_coloc.R` is a reduced
+reimplementation for the nominal pairs and does not reproduce Table 4 line by
+line; see `data/README.md`.
