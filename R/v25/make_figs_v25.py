@@ -764,12 +764,12 @@ def fig8():
     fig = plt.figure(figsize=(180 / 25.4, 158 / 25.4))
 
     # A reverse forest: label strip + forest, outer width matches the B+C row below
-    axLab = fig.add_axes([0.090, 0.555, 0.195, 0.330])
+    axLab = fig.add_axes([0.020, 0.555, 0.205, 0.330])
     axLab.set_xlim(0, 1); axLab.set_ylim(-0.7, len(rv) - 0.3)
     for s in axLab.spines.values():
         s.set_visible(False)
     axLab.set_xticks([]); axLab.set_yticks([])
-    axA = fig.add_axes([0.300, 0.555, 0.660, 0.330])
+    axA = fig.add_axes([0.240, 0.555, 0.720, 0.330])
     for i, r in rv.iterrows():
         c = AXC[r.axis]
         is_wald = str(r.method).lower().startswith("wald")
@@ -795,7 +795,7 @@ def fig8():
                 markersize=4.8, label="Wald ratio")]
     axA.legend(handles=h, loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=2, frameon=False,
                fontsize=5.6, handletextpad=0.3, columnspacing=1.0)
-    panel(axLab, "A", x=-0.10, y=1.02)
+    panel(axLab, "A", x=-0.05, y=1.02)
 
     # B taxon LOO
     axB = fig.add_axes([0.090, 0.080, 0.330, 0.395])
