@@ -49,8 +49,11 @@ if (file.exists(coloc_f)) {
 }
 
 ## ---------- instrument-threshold sensitivity --------------------------------
-## Re-run the IVW estimate with instruments taken at 1e-4, 1e-5, 1e-6 and 5e-8.
-## The exposure file already holds the 1e-4 set, so each threshold is a subset.
+## Re-run the IVW estimate with instruments taken at 1e-5, 1e-6 and 5e-8.
+## The archived exposure file is the 1e-5 set (largest p = 9.9976e-06), so a
+## 1e-4 row cannot be formed from it; the published ladder (Table S13) starts at
+## 1e-5 and re-selects instruments from the raw MiBioGen file in
+## v12/403_threshold_v12.R.
 ex <- fread(file.path(OUT, "exposure_clean.csv"))
 ex[, `:=`(mr_keep.exposure = TRUE, pval_origin.exposure = "reported")]
 
@@ -82,7 +85,7 @@ run_threshold <- function(thr) {
   r
 }
 
-thr_tab <- rbindlist(lapply(c(1e-4, 1e-5, 1e-6, 5e-8), run_threshold), fill = TRUE)
+thr_tab <- rbindlist(lapply(c(1e-5, 1e-6, 5e-8), run_threshold), fill = TRUE)
 if (nrow(thr_tab)) {
   summ <- thr_tab[, .(pairs_estimated = .N, nominal = sum(pval < 0.05),
                       min_p = min(pval), median_nsnp = median(nsnp)),

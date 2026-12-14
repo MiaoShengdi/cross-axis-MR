@@ -56,7 +56,10 @@ NCC[, n_total := ncase + nctrl]
 NCC[, n_eff := ncase * nctrl / n_total]
 
 ## Instrument selection
-P_THRESH  <- 1e-4
+## 1e-5 is the threshold the archived matrix was built with: the largest p in
+## 00_exposure/exposure_clean.csv is 9.9976e-06, and re-selecting from
+## MBG.allHits.p1e4.txt at 1e-5 keeps all 211 taxa while 5e-8 keeps 27.
+P_THRESH  <- 1e-5
 CLUMP_R2  <- 0.001
 CLUMP_KB  <- 10000
 
