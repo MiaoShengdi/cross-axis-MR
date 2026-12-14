@@ -39,7 +39,9 @@ CONTROLS <- data.table(
                   "reduced in insulin-resistant and type 2 diabetic subjects")
 )
 
-ex <- fread(file.path(OUT, "exposure_clean.csv"))
+EXF <- file.path(OUT, "exposure_clean.csv")
+if (!file.exists(EXF)) EXF <- file.path(DIR, "00_exposure", "exposure_clean.csv")
+ex <- fread(EXF)
 ex[, `:=`(mr_keep.exposure = TRUE, pval_origin.exposure = "reported")]
 
 in_region <- function(chr, pos) {
@@ -50,7 +52,9 @@ res <- list(); snp_out <- list()
 
 for (i in seq_len(nrow(CONTROLS))) {
   tx <- CONTROLS$taxon[i]; ph <- CONTROLS$pheno[i]
-  ids <- unique(ex[grepl(tx, exposure, ignore.case = TRUE), id.exposure])
+  ## MiBioGen labels the genus "Escherichia.Shigella"; match on a normalised pattern
+  pat <- gsub("/", ".", tx, fixed = TRUE)
+  ids <- unique(ex[grepl(tolower(pat), tolower(exposure), fixed = TRUE), id.exposure])
   if (!length(ids)) { message("no instruments for ", tx); next }
 
   f <- file.path(DIR, "01_outcome_filtered", paste0(ph, ".csv"))
