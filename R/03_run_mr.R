@@ -118,6 +118,9 @@ prim <- fe[, .(id.exposure, id.outcome, outcome, exposure, pheno, nsnp,
                Q_ivw, Q_df_ivw, Q_p_ivw, Q_rucker, Q_df_rucker, Q_p_rucker,
                phi_ivw, phi_rucker, se_fixed = se, egger_int, egger_int_p, n_ambig)]
 prim[, primary_method := "IVW, Cochran-Q-inflated SE (df = L-1)"]
+## Compatibility columns used by 06, 08d and 11; keep the same names as the
+## archived MR_primary.csv.
+prim[, `:=`(Q = Q_ivw, Q_df = Q_df_ivw, se_inflation = phi_ivw)]
 
 ## Single-instrument pairs are Wald ratios and have no Q; add them explicitly.
 wald <- long[method == "Wald ratio"]
@@ -139,7 +142,8 @@ setorder(prim, pval)
 ## ---- Rücker-Q sensitivity ------------------------------------------------
 prim_r <- copy(prim)
 prim_r[, `:=`(se = se_fixed * sqrt(phi_rucker),
-              pval = 2 * pnorm(-abs(b / (se_fixed * sqrt(phi_rucker)))))]
+              pval = 2 * pnorm(-abs(b / (se_fixed * sqrt(phi_rucker)))),
+              se_inflation = phi_rucker)]
 prim_r[, p_fdr_global := p.adjust(pval, method = "BH")]
 prim_r[, p_fdr_within := p.adjust(pval, method = "BH"), by = pheno]
 prim_r[, `:=`(OR = exp(b), OR_lci = exp(b - 1.96 * se), OR_uci = exp(b + 1.96 * se))]

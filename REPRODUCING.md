@@ -52,6 +52,20 @@ Expected: 2,126 shared variants; 2,122 after MHC exclusion; 1,858 after
 100 kb thinning; 1,500 sampled; **D = 0.1044** (95% CI 0.0922–0.1169;
 P = 0.0001 with 10,000 permutations).
 
+## Power and minimum detectable effect
+
+```
+Rscript R/06_robustness_power.R
+```
+
+Expected: median **mdes80 = 1.162** (range 1.032–2.140); **172** pairs
+(4.53%) powered at 80% for their observed effect; median two-sided power at
+OR 1.10 = **0.428**. The power calculation uses
+`se_theo = sqrt((1 - r2) / (n_eff * r2))`, with `n_eff` from `00_config.R`
+and `r2` from the exposure GWAS (`b^2 / (b^2 + se^2 * N)` per SNP, summed
+per taxon). It is an approximation: it ignores winner's curse, residual LD
+and the uncertainty of the exposure effect.
+
 ## Colocalisation
 
 `R/12_coloc_eqtlcat.R` is the archived script that generated Table 4. It
@@ -59,3 +73,10 @@ needs GTEx v8 eQTL files in `EQTL_DIR` and FinnGen region files in
 `04_regions/`, which are not redistributed. `R/05_coloc.R` is a reduced
 reimplementation for the nominal pairs and does not reproduce Table 4 line by
 line; see `data/README.md`.
+
+`R/12b_BF43.R` converts the archived posteriors to a prior-free BF43:
+`BF43 = (PP.H4/PP.H3) * (p1*p2*(nsnps-1)/p12)`. The `(nsnps-1)` term is the
+coloc prior for H3. For FAM163B this gives **15.2**, not 4.2e-3; omitting the
+term inflates the evidence for H3 by a factor of about 3,500 and reverses the
+direction of the colocalisation conclusion. The script expects
+`02_results/coloc_results_archived.csv` from `12_coloc_eqtlcat.R`.

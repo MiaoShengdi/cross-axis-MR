@@ -88,7 +88,8 @@ download. Region files were therefore assembled tissue by tissue.
 ## 4. External reference panels
 
 No LD clumping was performed. No single 1000 Genomes panel matches the 24
-MiBioGen cohorts, and the IEU LD API was unreachable from this machine.
+MiBioGen cohorts, and the cohort-level summary statistics do not carry the
+LD matrices needed for clumping within each cohort.
 Instruments were physically pruned at 10 Mb; Section 4 of the paper treats
 this as a limitation. The paths below are retained only for provenance of an
 earlier attempt and are not used by the current pipeline.

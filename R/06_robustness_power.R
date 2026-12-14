@@ -9,7 +9,7 @@ suppressMessages({
   library(TwoSampleMR)
 })
 
-prim <- fread(file.path(OUT, "MR_primary.csv"))
+prim <- with_axis(fread(file.path(OUT, "MR_primary.csv")))
 ex   <- fread(file.path(OUT, "exposure_clean.csv"))
 
 ## ---------- per-SNP strength ----------------------------------------------
@@ -33,13 +33,17 @@ r2 <- ex2[, .(r2 = sum(beta.exposure^2 /
           by = id.exposure]
 
 power_tab <- merge(power_tab, r2, by = "id.exposure", all.x = TRUE)
-power_tab[, se_theo := 1 / sqrt(n_eff * r2 / (1 - r2))]
+power_tab[, se_theo := sqrt((1 - r2) / (n_eff * r2))]
 
 ## mdes80: smallest OR detectable with 80% power at alpha = 0.05 (two-sided)
 power_tab[, mdes80 := exp((qnorm(0.975) + qnorm(0.80)) * se_theo)]
 power_tab[, power  := pnorm(abs(b) / se_theo - qnorm(0.975)) +
                      pnorm(-abs(b) / se_theo - qnorm(0.975))]
 power_tab[, powered := mdes80 <= exp(abs(b))]
+
+## Power at a fixed, clinically small margin (OR 1.10), same two-sided alpha
+power_tab[, power_or110 := pnorm(log(1.10) / se_theo - qnorm(0.975)) +
+                            pnorm(-log(1.10) / se_theo - qnorm(0.975))]
 
 fwrite(power_tab, file.path(OUT, "Table28_power.csv"))
 
@@ -106,7 +110,10 @@ lines <- c(
           median(power_tab$mdes80), min(power_tab$mdes80), max(power_tab$mdes80)),
   sprintf("powered pairs %d (%.2f%%)  power median %.3f",
           sum(power_tab$powered), 100 * mean(power_tab$powered),
-          median(power_tab$power))
+          median(power_tab$power)),
+  sprintf("power at OR 1.10: median %.3f range %.3f-%.3f",
+          median(power_tab$power_or110), min(power_tab$power_or110),
+          max(power_tab$power_or110))
 )
 
 writeLines(lines, file.path(OUT, "62_instrument_power_check.txt"))
