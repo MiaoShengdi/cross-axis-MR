@@ -57,3 +57,23 @@ vulgaris. UC and CD are siblings within IBD, not nested with each other. The
 manuscript now calls these four **within-family pairs** and reserves "nested"
 for the two pairs that are genuinely nested (IBD–UC/IBD–CD and
 psoriasis–psoriasis vulgaris). The D values are unchanged.
+
+## Presentation and supplement fixes (v33.7)
+
+No result changed in this version.
+
+- Figure 2C now labels the TOST margins as multiplicative OR boundaries
+  (1.10, 1.15, 1.20); the bounds are 1/margin to margin, not 0.90–1.10 or
+  0.80–1.20.
+- Figure 3B is sorted by the within-minus-between difference, matching its
+  caption and the ranking given in Section 3.3.
+- S0 now states the Bonferroni threshold for the 3,798 pair tests
+  (P < 0.05/3,798 = 1.32e-5) instead of an unused 54-test threshold.
+- S2 now carries `p_fdr_global` and `p_fdr_within`, so the FDR statement in
+  Section 3.1 can be checked directly.
+- S1 labels the power columns as post hoc power at the observed OR.
+- S6 no longer refers to a response letter.
+- S7 points to `R/v12/415_robust_estimators_v12.R`, which regenerates the
+  estimator table from the archived inputs.
+- S11 explains that column N is BF43 and column Z is the gene symbol.
+- STROBE-MR and Data Availability point to tag v33.7.

@@ -256,7 +256,7 @@ def fig2():
     # C
     axC = fig.add_axes([0.085, 0.055, 0.385, 0.275])
     margins = [1.10, 1.15, 1.20]
-    labels = ["\u00b110%", "\u00b115%", "\u00b120%"]
+    labels = ["1.10", "1.15", "1.20"]
     xpos = np.arange(3)
     shares = [float(tost.loc[np.isclose(tost.margin, m), "share_equiv"].iloc[0]) for m in margins]
     axC.bar(xpos, shares, width=0.56, color="#9CC3E5", edgecolor=INK, linewidth=0.6, zorder=2)
@@ -271,7 +271,7 @@ def fig2():
     axC.set_xlim(-0.55, 2.55); axC.set_ylim(0, 0.62)
     axC.set_xticks(xpos); axC.set_xticklabels(labels)
     axC.set_yticks([0, 0.2, 0.4, 0.6]); axC.set_yticklabels(["0", "20", "40", "60"])
-    axC.set_xlabel("TOST margin (OR)"); axC.set_ylabel("Pairs equivalent to null (%)")
+    axC.set_xlabel("TOST margin (multiplicative OR)"); axC.set_ylabel("Pairs equivalent to null (%)")
     style_axes(axC, grid="y"); axC.tick_params(axis="x", length=0, pad=3)
     axC.text(0.0, 1.015, "bars: all 3,798 pairs; dots: 18 endpoints", transform=axC.transAxes,
              fontsize=5.7, color=SLATE, va="bottom", ha="left")
@@ -359,7 +359,7 @@ def fig3():
     d["pheno"] = d["pheno"].replace({"MASLD": "NAFLD"})
     d = d[d.axis.isin(AXORDER)].copy()
     d["ord"] = d.axis.map({a: i for i, a in enumerate(AXORDER)})
-    d = d.sort_values(["ord", "within"], ascending=[True, True]).reset_index(drop=True)
+    d = d.sort_values("diff", ascending=False).reset_index(drop=True)
     axB = fig.add_axes([0.560, 0.100, 0.405, 0.800])
     y = np.arange(len(d))
     for i, r in d.iterrows():
