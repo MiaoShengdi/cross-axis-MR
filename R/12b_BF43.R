@@ -11,6 +11,10 @@ suppressMessages(library(data.table))
 
 root <- Sys.getenv("CROSS_AXIS_ROOT", getwd())
 f <- file.path(root, "02_results", "coloc_results_archived.csv")
+if (!file.exists(f)) {
+  f <- file.path(root, "02_results", "Table4_coloc.csv")
+  message("using Table4_coloc.csv as the archived posterior table")
+}
 if (!file.exists(f)) stop("Missing ", f, "; run R/12_coloc_eqtlcat.R first.")
 
 d <- fread(f)
