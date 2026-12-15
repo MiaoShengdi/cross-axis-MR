@@ -111,3 +111,24 @@ scripts that are supposed to implement it.
   as the MR-Egger residual Q; the N in R2; the reverse-MR pruning and Egger
   rule; the positive-control region coordinates; and package versions.
 
+## Colocalisation window and eQTL scale (v33.10)
+
+No result changed. The Methods had overstated the analysis window, and the
+archived colocalisation script could not reproduce Table S11 as written.
+
+- **Window:** every one of the 588 gene–endpoint rows in `Table4_coloc.csv`
+  has an `nsnps` value that matches a lead-SNP ±500 kb window exactly
+  (588/588); none matches ±1 Mb. Methods 2.11 now says ±500 kb, and the former
+  "±500 kb baseline" sensitivity sentence has been removed because ±500 kb is
+  the main analysis. The ±250 kb narrowing and the drop-top-variant analysis
+  are unchanged.
+- **eQTL scale:** Table S11 was generated with `sdY = 1`, appropriate for
+  normalised GTEx expression. `R/12_coloc_eqtlcat.R` now supplies `sdY = 1`,
+  applies a 500 kb filter, and removes duplicate variant rows before
+  `coloc.abf`. For FAM163B these settings return 3,592 shared variants and
+  PP.H4 = 0.937916, matching Table S11 exactly; without `sdY = 1` the same
+  variants give PP.H4 = 0.934861.
+- Minor: `R/08a_fig1.R` now prints lambdaGC = 0.737 (the value in
+  `MR_primary.csv`; the legacy script hard-coded 0.735), and the `R/06b`
+  header now says 172 nominal pairs, not 166.
+

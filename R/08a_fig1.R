@@ -56,7 +56,7 @@ p1B <- ggplot(qq, aes(exp, -log10(obs))) +
   geom_abline(slope = 1, intercept = 0, linetype = 3, linewidth = 0.45, colour = "grey55") +
   geom_point(size = 0.75, colour = INK, stroke = 0) +
   annotate("text", x = 0.12, y = 4.7, hjust = 0, size = 2.8, family = "Arial",
-           label = expression(lambda[GC] == 0.735)) +
+           label = expression(lambda[GC] == 0.737)) +
   coord_cartesian(xlim = c(0, 4.05), ylim = c(0, 5.1)) +
   labs(x = expression("Expected " * -log[10] * "P"),
        y = expression("Observed " * -log[10] * "P")) + th

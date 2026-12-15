@@ -106,7 +106,10 @@ and the uncertainty of the exposure effect.
 
 `R/12_coloc_eqtlcat.R` is the archived script that generated Table S11. It
 needs GTEx v8 eQTL files in `EQTL_DIR` and FinnGen region files in
-`04_regions/`, which are not redistributed. `R/05_coloc.R` is a reduced
+`04_regions/`, which are not redistributed. The script uses a ±500 kb window
+around the exposure lead variant and models eQTL effects on the normalised
+expression scale (`sdY = 1`); for FAM163B this returns 3,592 shared variants
+and PP.H4 = 0.937916, matching Table S11. `R/05_coloc.R` is a reduced
 reimplementation for the nominal pairs; it writes
 `Table4_coloc_repro.csv` and `Table7_coloc_sensitivity_repro.csv` and does not
 overwrite the archived tables or reproduce Table S11 line by line. Its window

@@ -1,6 +1,6 @@
 ## 06b_alternative_estimators.R  --  exploratory estimator matrix, not reported
 ##
-## This script re-estimates every pair at P < 0.05 (166 pairs) with weighted
+## This script re-estimates every pair at P < 0.05 (172 pairs) with weighted
 ## mode and trimmed IVW. It is retained as an exploratory check and does not
 ## generate a manuscript table. The estimator table that is reported
 ## (Table S7, 24 nominal pairs) comes from R/v12/415_robust_estimators_v12.R

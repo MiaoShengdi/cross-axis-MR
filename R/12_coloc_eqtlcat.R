@@ -4,6 +4,8 @@
 ##       Colon_Transverse QTD000231 | Skin QTD000316 | Brain DLPFC QTD000176 | Liver QTD000266
 ## 暴露侧：04_regions/<pheno>.csv（FinnGen R12 位点 ±1 Mb 全统计量）
 ## 说明：coloc.abf 不需要 LD 矩阵；两组数据独立样本，p12 取 1e-4（候选位点先验）
+##       分析窗口为 lead SNP ±500 kb；04_regions 的 ±1 Mb 文件只是候选池，
+##       进入 coloc 的变异由 WIN_KB 再截断。
 ##
 ## 归档说明：这是生成 Table S11（coloc_results.csv）的原始脚本，保留作溯源。
 ## 它需要 GTEx v8 eQTL 全 cis 文件（EQTL_DIR）与 FinnGen 位点文件（04_regions/），
@@ -35,7 +37,7 @@ read_windows <- function(gz, win_sub, chunk = 1e6) {
   if (!file.exists(gz)) return(NULL)
   con <- gzfile(gz, "rt"); on.exit(close(con))
   hdr <- readLines(con, n = 1); cols <- strsplit(hdr, "\t", fixed = TRUE)[[1]]
-  need <- c("chromosome","position","molecular_trait_id","ref","alt","af","pvalue","beta","se")
+  need <- c("chromosome","position","molecular_trait_id","ref","alt","maf","pvalue","beta","se")
   if (!all(need %in% cols)) { cat("!! 列名不符:", paste(head(cols, 20), collapse = ","), "\n"); return(NULL) }
   sel <- match(need, cols)
   chroms <- unique(as.character(win_sub$chrom))
@@ -48,6 +50,7 @@ read_windows <- function(gz, win_sub, chunk = 1e6) {
                    error = function(e) NULL)
     if (is.null(dt) || !nrow(dt)) next
     setnames(dt, need)
+    dt[, af := maf]
     dt[, chromosome := sub("^chr", "", as.character(chromosome))]
     dt <- dt[chromosome %in% chroms]
     if (!nrow(dt)) next
@@ -73,13 +76,14 @@ run_coloc <- function(e, f, n_eqtl, n_case, n_ctrl) {
   same <- m$ref == m$ref2 & m$alt == m$alt2
   flip <- m$ref == m$alt2 & m$alt == m$ref2
   m <- m[same | flip]
+  m <- m[!duplicated(paste(m$chromosome, m$position))]   # one row per variant
   if (nrow(m) < 50) return(NULL)
   m[, b2 := ifelse(flip, -beta2, beta2)]
   m <- m[!is.na(beta) & !is.na(se) & !is.na(b2) & !is.na(se2) & se > 0 & se2 > 0]
   if (nrow(m) < 50) return(NULL)
   maf <- pmin(m$af, 1 - m$af)
   d1 <- list(beta = m$beta, varbeta = m$se^2, snp = paste(m$chromosome, m$position, sep = ":"),
-             position = m$position, type = "quant", N = n_eqtl, MAF = maf)
+             position = m$position, type = "quant", N = n_eqtl, MAF = maf, sdY = 1)
   d2 <- list(beta = m$b2, varbeta = m$se2^2, snp = d1$snp, position = m$position,
              type = "cc", N = n_case + n_ctrl, s = n_case / (n_case + n_ctrl))
   r <- tryCatch(suppressMessages(coloc.abf(d1, d2, p12 = 1e-4)), error = function(e) NULL)
@@ -102,6 +106,7 @@ nctrl <- c(K11_IBS = 394725, K11_IBD_STRICT = 489388, K11_UC_STRICT2 = 492160, K
            KRA_PSY_ANXIETY_EXMORE = 362304, G6_MIGRAINE = 374605, NAFLD = 496844,
            CIRRHOSIS_BROAD = 494803, T2D = 403489, E4_OBESITY = 468693)
 ans <- list()
+WIN_KB <- 500
 for (ts in unique(tissue_of)) {
   gz <- file.path(edir, paste0(ts, ".all.tsv.gz"))
   if (!file.exists(gz)) { cat("缺失组织文件:", ts, "\n"); next }
@@ -115,9 +120,10 @@ for (ts in unique(tissue_of)) {
     w <- ws[i]
     f <- tryCatch(fread(file.path(reg, paste0(w$pheno, ".csv"))), error = function(e) NULL)
     if (is.null(f)) next
-    f <- f[chrom == w$chrom & pos >= w$start & pos <= w$end]
+    f <- f[chrom == w$chrom & abs(pos - w$pos) <= WIN_KB * 1000]
     if (!nrow(f)) next
-    ee <- e_all[chromosome == as.character(w$chrom) & position >= w$start & position <= w$end]
+    ee <- e_all[chromosome == as.character(w$chrom) &
+                  abs(position - w$pos) <= WIN_KB * 1000]
     if (!nrow(ee)) next
     ncase_i <- if (w$pheno %in% names(ncase)) ncase[[w$pheno]] else 1
     nctrl_i <- if (w$pheno %in% names(nctrl)) nctrl[[w$pheno]] else 1
