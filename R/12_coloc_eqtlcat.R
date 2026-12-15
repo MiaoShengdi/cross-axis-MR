@@ -78,7 +78,7 @@ run_coloc <- function(e, f, n_eqtl, n_case, n_ctrl) {
   m <- m[same | flip]
   m <- m[!duplicated(paste(m$chromosome, m$position))]   # one row per variant
   if (nrow(m) < 50) return(NULL)
-  m[, b2 := ifelse(flip, -beta2, beta2)]
+  m[, b2 := ifelse(ref == alt2 & alt == ref2, -beta2, beta2)]
   m <- m[!is.na(beta) & !is.na(se) & !is.na(b2) & !is.na(se2) & se > 0 & se2 > 0]
   if (nrow(m) < 50) return(NULL)
   maf <- pmin(m$af, 1 - m$af)
