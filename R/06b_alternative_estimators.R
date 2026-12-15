@@ -1,15 +1,21 @@
-## 06b_alternative_estimators.R  --  weighted mode and trimmed IVW for the nominal pairs
+## 06b_alternative_estimators.R  --  exploratory estimator matrix, not reported
 ##
-## Three estimators are reported for every pair: multiplicative random-effects
-## IVW (main), weighted mode and trimmed IVW. MR-PRESSO is not carried forward here:
-## the matrix-wide studentised-residual screen is in R/v12/215_presso_radial_sim.R
-## and the global test on the nominal pairs is in R/v12/567_presso_v12.R. Its outlier
-## test needs an adequate instrument count (range 3-21), so the global statistic was
-## unstable for many pairs. Trimmed IVW and the weighted mode take over its robustness role.
+## This script re-estimates every pair at P < 0.05 (166 pairs) with weighted
+## mode and trimmed IVW. It is retained as an exploratory check and does not
+## generate a manuscript table. The estimator table that is reported
+## (Table S7, 24 nominal pairs) comes from R/v12/415_robust_estimators_v12.R
+## (weighted median, weighted mode, MR-Egger) and R/v12/301_mr_raps_round5.R
+## (robust adjusted profile score).
+##
+## MR-PRESSO is not carried forward here: the matrix-wide studentised-residual
+## screen is in R/v12/215_presso_radial_sim.R and the global test on the nominal
+## pairs is in R/v12/567_presso_v12.R. Its outlier test needs an adequate
+## instrument count (range 3-21), so the global statistic was unstable for many
+## pairs. Trimmed IVW and the weighted mode take over its robustness role.
 ##
 ## Input : 02_results/exposure_clean.csv, 01_outcome_filtered/<PHENO>.csv,
 ##         02_results/MR_primary.csv
-## Output: 02_results/Table8_robust_estimators.csv (166 nominal pairs)
+## Output: 02_results/Table8_robust_estimators.csv (166 pairs, exploratory)
 
 source("R/00_config.R")
 suppressMessages({

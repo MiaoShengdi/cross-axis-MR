@@ -56,6 +56,28 @@ Expected: 12-spectrum range **−0.0148 to +0.0113**, median **−0.0014**,
 24/24 positive; within-family pair removal **0.0415** (P = 0.023); 16-endpoint set
 **0.0509** (P = 0.017).
 
+## Instrument clustering and adjusted Rand index
+
+```
+Rscript R/04j_instrument_clusters.R
+```
+
+Expected: **184** clusters across all 211 taxa at h = 0.2; the 24 nominal rows
+cover **22** taxa in **17** clusters; average-linkage clustering of the 18 × 18
+Spearman matrix at k = 4 gives ARI **−0.0574**.
+
+## Reverse-direction MR
+
+```
+Rscript R/10_reverse_mr.R
+```
+
+Expected: **24** rows, **19** distinct estimates, **6** rows estimated by the
+Wald ratio (4 distinct). With the full-precision FinnGen files this reproduces
+Table S12. If only the cached six-digit p-values are available, re-pruning can
+retain one extra variant and shift a point estimate in the third decimal; the
+direction and the Wald/IVW split do not change.
+
 ## Outcome-only baseline
 
 ```
@@ -85,8 +107,15 @@ and the uncertainty of the exposure effect.
 `R/12_coloc_eqtlcat.R` is the archived script that generated Table S11. It
 needs GTEx v8 eQTL files in `EQTL_DIR` and FinnGen region files in
 `04_regions/`, which are not redistributed. `R/05_coloc.R` is a reduced
-reimplementation for the nominal pairs and does not reproduce Table S11 line by
-line; see `data/README.md`.
+reimplementation for the nominal pairs; it writes
+`Table4_coloc_repro.csv` and `Table7_coloc_sensitivity_repro.csv` and does not
+overwrite the archived tables or reproduce Table S11 line by line. Its window
+is centred on the median eQTL position, whereas the archived Table 7 uses the
+exposure lead variant; see `data/README.md`.
+
+`R/06d_coloc_bf.R` reads the unrounded `02_results/v12/Table7b_coloc_BF.csv`.
+The three-decimal `Table7_coloc_sensitivity.csv` gives 0.001221 instead of
+0.001176 at p12 = 1e-3 and must not be used for BF43.
 
 `R/12b_BF43.R` converts the archived posteriors to a prior-free BF43:
 `BF43 = (PP.H4/PP.H3) * (p1*p2/p12)`. In `coloc::coloc.abf` the H3 prior is

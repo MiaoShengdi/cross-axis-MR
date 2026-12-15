@@ -104,16 +104,17 @@ Rscript R/03_run_mr.R                # or one script at a time
 | `R/04c_recurrence_null.R` | cross-axis and within-axis recurrence against a cell-resampling null (10,000 draws without replacement, seed 20240103) |
 | `R/04d_degree_preserving.R` | recurrence null with both margins fixed (200,000 2×2 swaps, thinning 20, burn-in 2,000, seed 20240103) |
 | `R/04e_spectrum_permutation.R` | spectrum coefficient with spectrum labels permuted within each axis (10,000 permutations, seed 20261211; `Table22b_spectrum_permutation.csv`) |
-| `R/05_coloc.R` | colocalisation at p12 = 1e-4, with prior, lead-SNP and window sensitivity |
+| `R/04j_instrument_clusters.R` | Jaccard clustering of taxon instrument sets (22 taxa in 17 clusters at h = 0.2) and adjusted Rand index at k = 4 (−0.0574) |
+| `R/05_coloc.R` | reduced colocalisation check at p12 = 1e-4, writing `*_repro.csv`; the archived Tables 4 and 7 come from `R/12_coloc_eqtlcat.R` and `R/v12/408_coloc_sensitivity_v12.R` |
 | `R/06_robustness_power.R` | F statistics, mdes80, power, SE-inflation audit, headline numbers |
-| `R/06b_alternative_estimators.R` | weighted mode and trimmed IVW for the nominal pairs |
+| `R/06b_alternative_estimators.R` | exploratory weighted mode and trimmed IVW at P < 0.05 (166 pairs; not reported; Table S7 comes from 415 and 301) |
 | `R/06c_equivalence.R` | TOST equivalence at OR margins of 10%, 15% and 20% |
-| `R/06d_coloc_bf.R` | prior-free BF43 from the stored posteriors (`Table21_coloc_bf.csv`) |
+| `R/06d_coloc_bf.R` | BF43 from the unrounded `v12/Table7b_coloc_BF.csv` (`Table21_coloc_bf.csv`) |
 | `R/07_export_tables.R` | supplementary tables, instrument-threshold sensitivity |
 | `R/07b_positive_controls.R` | three published taxon–disease pairs, before and after removing pleiotropic loci |
 | `R/08a–08d` | legacy Figures 1–4 scripts; the submitted eight-figure plates are built by `R/v25/make_figs_v25.py` |
 | `R/09_fig_supp.R` | legacy supplementary figure script, not used in the current submission |
-| `R/10_reverse_mr.R` | reverse MR for the 24 pairs at P < 0.01 (19 distinct estimates) |
+| `R/10_reverse_mr.R` | reverse MR for the 24 pairs at P < 0.01 (19 distinct estimates; IVW for ≥2 variants, Wald ratio for 1; `TableS12_reverse_mr.csv`) |
 | `R/11_number_ledger.R` | one row per number quoted in the manuscript |
 | `R/12_dedup_ledger.R` | independent-test ledger for shared instrument sets |
 | `R/99_session_info.R` | records the R and package versions used |
@@ -131,6 +132,7 @@ run; see each folder's `CODE_MAP.md`. In particular:
 - `R/v21/axis_null_v21.R` fixes the reproducibility of the axis-label
   permutation.
 - `R/v22/D_sets_v22.R` recomputes D under endpoint and spectrum deletion.
+- `R/v12/301_mr_raps_round5.R` adds MR-RAPS to the Table S7 estimator set.
 - `R/v25/make_figs_v25.py` builds Figures 1–8 from the saved results.
 
 ## Outputs

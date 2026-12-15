@@ -2,14 +2,18 @@
 ## Input : 02_results/MR_primary.csv, data/raw/regions/*.tsv
 ##         (each file holds eQTL summary statistics for one gene region;
 ##          see data/README.md for how the regions were retrieved)
-## Output: 02_results/Table4_coloc_repro.csv, Table7_coloc_sensitivity.csv
+## Output: 02_results/Table4_coloc_repro.csv,
+##         02_results/Table7_coloc_sensitivity_repro.csv
 ##
 ## This is a reduced reimplementation for the nominal pairs. The archived
 ## Table4_coloc.csv was produced by 12_coloc_eqtlcat.R, which uses GTEx v8
 ## tissue sample sizes and selects genes with min p<1e-5 inside each window.
-## 05_coloc.R uses the median eQTL N from the region files and is not guaranteed
-## to reproduce Table 4 line by line; it is retained as a transparent, runnable
-## check on the direction and prior sensitivity of the colocalisation calls.
+## 05_coloc.R uses the median eQTL N from the region files and centres the
+## window on the median eQTL position; the archived Table 7 sensitivity run
+## (408_coloc_sensitivity_v12.R) centres on the exposure lead variant. Neither
+## file is overwritten here: the outputs carry the _repro suffix and are a
+## transparent, runnable check on direction and prior sensitivity, not a
+## line-by-line reproduction of Tables 4 and 7.
 ## The case fraction is not fixed at 0.5: it is ncase/(ncase+nctrl) for each
 ## endpoint, because the 18 endpoints range from 0.5% to 17% cases.
 
@@ -23,15 +27,15 @@ REG <- file.path(RAW, "regions")
 prim <- with_axis(fread(file.path(OUT, "MR_primary.csv")))
 
 ## Nominal pairs only: this is the set for which colocalisation is informative.
-## nominal_pairs.csv holds the 25 pairs at P < 0.01; fall back to the top 25 by
+## nominal_pairs.csv holds the 24 pairs at P < 0.01; fall back to the top 24 by
 ## P if the file is missing, so that 05 can also be run on its own.
 nom_f <- file.path(OUT, "nominal_pairs.csv")
 nom <- if (file.exists(nom_f)) {
   fread(nom_f)[order(pval)]
 } else {
-  prim[pval < 0.05][order(pval)][1:min(.N, 25)]
+  prim[pval < 0.05][order(pval)][1:min(.N, 24)]
 }
-nom <- nom[1:min(.N, 25)]
+nom <- nom[1:min(.N, 24)]
 
 run_coloc <- function(eqtl, gwas, p12 = 1e-4, drop_top = FALSE, window_kb = 500,
                       n_case = NA_real_, n_ctrl = NA_real_) {
@@ -125,6 +129,6 @@ for (i in seq_len(nrow(nom))) {
 }
 
 if (length(res))  fwrite(rbindlist(res, fill = TRUE),  file.path(OUT, "Table4_coloc_repro.csv"))
-if (length(sens)) fwrite(rbindlist(sens, fill = TRUE), file.path(OUT, "Table7_coloc_sensitivity.csv"))
+if (length(sens)) fwrite(rbindlist(sens, fill = TRUE), file.path(OUT, "Table7_coloc_sensitivity_repro.csv"))
 
 cat("genes tested:", length(res), "\n")

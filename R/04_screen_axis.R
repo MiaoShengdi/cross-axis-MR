@@ -9,7 +9,7 @@ suppressMessages(library(data.table))
 prim <- with_axis(fread(file.path(OUT, "MR_primary.csv")))
 prim[, z := b / se]
 
-## The 25 pairs at P < 0.01 are the nominal set used by 05, 07 and 10.
+## The 24 pairs at P < 0.01 are the nominal set used by 05, 07 and 10.
 fwrite(prim[pval < 0.01][order(pval)], file.path(OUT, "nominal_pairs.csv"))
 
 ## ---------- Z-score matrix: taxa x phenotypes -----------------------------
@@ -153,6 +153,9 @@ per_ph[, `:=`(diff = within - between, dir_ok = within > between)]
 fwrite(per_ph[order(axis, within)], file.path(OUT, "Table11_axis_consistency.csv"))
 
 ## ---------- Mantel test on the 18 x 18 correlation matrix ------------------
+## Exploratory only: this test is not reported in the manuscript because the
+## axis-label permutation in 04e answers the same question with the same null.
+## Kept so the archived Table19 can be regenerated; 11_number_ledger.R reads it.
 ## One entry per unordered phenotype pair (153 off-diagonal cells), correlated
 ## with the same-axis indicator; the diagonal is excluded because it is 1 by
 ## construction. The null permutes the axis labels across phenotypes.
