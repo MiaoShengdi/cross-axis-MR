@@ -1,0 +1,2 @@
+n_taxa,n_pairs,median_nsnp,min_nsnp,max_nsnp,D_pseudo,P_perm,n_perm,r_endpoint_cor_MR_vs_pseudo,r_endpoint_cor_MR_vs_raw,r_endpoint_cor_pseudo_vs_raw
+211,3798,11,3,21,0.0951549441455518,0.0007999200079992,10000,0.765378638101591,0.824649439898554,0.798276542520433
