@@ -1,6 +1,6 @@
 # Cross-axis Mendelian randomisation audit: 211 MiBioGen taxa × 18 FinnGen endpoints
 
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25017800-blue.svg)](https://doi.org/10.5281/zenodo.25017800)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25017799-blue.svg)](https://doi.org/10.5281/zenodo.25017799)
 
 Analysis code for the manuscript submitted to *Microorganisms* (MDPI):
 
@@ -253,6 +253,5 @@ reproducibility audit. 2026. GitHub repository.
 `CITATION.cff` is machine-readable and is picked up by GitHub's "Cite this
 repository" button.
 
-The archived release v1.0.0 is preserved on Zenodo and has its own DOI:
-<https://doi.org/10.5281/zenodo.25017800>. The repository is the living version;
-the manuscript's v32 numbers are the ones in the table above.
+Archived releases are preserved on Zenodo; the concept DOI <https://doi.org/10.5281/zenodo.25017799> always resolves to the latest version.
+The repository is the living version; the revised-manuscript numbers are the ones in the current release.
