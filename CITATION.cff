@@ -22,11 +22,11 @@ authors:
 year: 2026
 version: 2.1.0
 date-released: 2027-01-01
-doi: 10.5281/zenodo.25017799
+doi: 10.5281/zenodo.25842612
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.25017799
-    description: "Concept DOI for all archived releases"
+    value: 10.5281/zenodo.25842612
+    description: "Archived release v2.1.0"
 license: MIT
 type: software
 repository-code: "https://github.com/MiaoShengdi/cross-axis-MR"
