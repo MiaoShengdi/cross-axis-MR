@@ -1,6 +1,6 @@
 # Cross-axis Mendelian randomisation audit: 211 MiBioGen taxa × 18 FinnGen endpoints
 
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25661343-blue.svg)](https://doi.org/10.5281/zenodo.25661343)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25842612-blue.svg)](https://doi.org/10.5281/zenodo.25842612)
 [![Microorganisms](https://img.shields.io/badge/Microorganisms-accepted%2031%20December%202026-2ea44f.svg)](docs/Acceptance-Certificate-microorganisms-4811901.pdf)
 
 Analysis code for the manuscript accepted for publication in *Microorganisms* (MDPI):
@@ -268,5 +268,5 @@ architecture? A full-matrix Mendelian randomisation calibration audit of
 `CITATION.cff` is machine-readable and is picked up by GitHub's "Cite this
 repository" button.
 
-All archived releases are preserved on Zenodo; the concept DOI <https://doi.org/10.5281/zenodo.25017799> always resolves to the latest version.
+All archived releases are preserved on Zenodo; the current release (v2.1.0) is <https://doi.org/10.5281/zenodo.25842612>, and the concept DOI <https://doi.org/10.5281/zenodo.25017799> always resolves to the latest version.
 The repository is the living version; the revised-manuscript numbers are the ones in the current release.
