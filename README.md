@@ -268,5 +268,5 @@ architecture? A full-matrix Mendelian randomisation calibration audit of
 `CITATION.cff` is machine-readable and is picked up by GitHub's "Cite this
 repository" button.
 
-The current archived release (v2.0.0) is preserved on Zenodo: <https://doi.org/10.5281/zenodo.25661343>. The concept DOI <https://doi.org/10.5281/zenodo.25017799> always resolves to the latest version.
+All archived releases are preserved on Zenodo; the concept DOI <https://doi.org/10.5281/zenodo.25017799> always resolves to the latest version.
 The repository is the living version; the revised-manuscript numbers are the ones in the current release.
