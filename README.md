@@ -1,11 +1,13 @@
 # Cross-axis Mendelian randomisation audit: 211 MiBioGen taxa × 18 FinnGen endpoints
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25661343-blue.svg)](https://doi.org/10.5281/zenodo.25661343)
+[![Microorganisms](https://img.shields.io/badge/Microorganisms-accepted%2031%20December%202026-2ea44f.svg)](docs/Acceptance-Certificate-microorganisms-4811901.pdf)
 
-Analysis code for the manuscript submitted to *Microorganisms* (MDPI):
+Analysis code for the manuscript accepted for publication in *Microorganisms* (MDPI):
 
-> Organ-axis patterning of 211 MiBioGen taxa across 18 FinnGen endpoints:
-> a full-matrix Mendelian randomisation reproducibility audit
+> Organ-axis patterning or shared endpoint architecture? A full-matrix
+> Mendelian randomisation calibration audit of 211 MiBioGen taxa across
+> 18 FinnGen endpoints
 
 The design pairs 211 MiBioGen taxa (197 unique names) with 18 FinnGen R12
 endpoints grouped into four prespecified axes (gut, skin, brain,
@@ -18,6 +20,18 @@ structure collapses once disease spectra are represented once, and recurrence
 at nominal thresholds is explained by taxa that accumulate many hits rather
 than by axis assignment. Colocalisation and reverse MR add no pair-level
 support.
+
+## Publication status
+
+Accepted for publication in *Microorganisms* (MDPI; ISSN 2076-2607) on
+31 December 2026 — manuscript ID `microorganisms-4811901`.
+
+Authors: Yang Liu, Shengdi Miao, Jinxin Wu, Yong Zhang.
+
+![Certificate of acceptance](docs/Acceptance-Certificate-microorganisms-4811901.png)
+
+The signed certificate is also available as a PDF:
+[`docs/Acceptance-Certificate-microorganisms-4811901.pdf`](docs/Acceptance-Certificate-microorganisms-4811901.pdf).
 
 ## Code maintainers
 
@@ -245,9 +259,10 @@ about 11% higher. Figure 4A uses the primary table.
 ## Citation
 
 ```
-Liu Y, Miao S, Wu J, Zhang Y. Organ-axis patterning of 211 MiBioGen taxa
-across 18 FinnGen endpoints: a full-matrix Mendelian randomisation
-reproducibility audit. 2026. GitHub repository.
+Liu Y, Miao S, Wu J, Zhang Y. Organ-axis patterning or shared endpoint
+architecture? A full-matrix Mendelian randomisation calibration audit of
+211 MiBioGen taxa across 18 FinnGen endpoints. Microorganisms 2026
+(accepted 31 December 2026). GitHub repository.
 ```
 
 `CITATION.cff` is machine-readable and is picked up by GitHub's "Cite this
